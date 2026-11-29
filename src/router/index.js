@@ -53,6 +53,12 @@ const routes = [
                 component: () => import("@/pages/products/ProductDetail.vue"),
                 meta: { requiresAuth: true }
             },
+            {
+                path: "wishlists",
+                name: "wishlists",
+                component: () => import("@/pages/wishlists/WishlistsPage.vue"),
+                meta: { requiresAuth: true }
+            },
 
             // Orders
             {
@@ -305,6 +311,12 @@ const routes = [
                 path: "notifications",
                 name: "notifications",
                 component: () => import("@/pages/chat/NotificationsPage.vue"),
+            },
+            {
+                path: "notifications/manage",
+                name: "notifications.manage",
+                component: () => import("@/pages/notifications/NotificationManagerPage.vue"),
+                meta: { requiresAuth: true }
             },
 
             // Activity Log

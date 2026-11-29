@@ -172,6 +172,7 @@ import {
     WrenchScrewdriverIcon,
     RadioIcon,
     TrashIcon,
+    HeartIcon,
     DocumentTextIcon as InvoiceIcon
 } from '@heroicons/vue/24/outline'
 
@@ -207,6 +208,7 @@ const navGroups = [
             { name: 'Categories', to: '/categories', icon: TagIcon },
             { name: 'Brands', to: '/brands', icon: StarIcon },
             { name: 'Products', to: '/products', icon: ShoppingBagIcon },
+            { name: 'Customer Wishlists', to: '/wishlists', icon: HeartIcon },
             { name: 'Coupons', to: '/coupons', icon: TicketIcon },
             // { name: 'Affiliate', to: '/affiliate', icon: LinkIcon },
         ]
@@ -274,6 +276,13 @@ const navGroups = [
     //         { name: 'Emails', to: '/emails', icon: EnvelopeIcon },
     //     ]
     // },
+    {
+        name: 'Notifications', icon: BellIcon,
+        items: [
+            { name: 'Inbox Alerts', to: '/notifications', icon: BellIcon },
+            { name: 'Notification Manager', to: '/notifications/manage', icon: EnvelopeIcon },
+        ]
+    },
     {
         name: 'System', icon: Cog6ToothIcon,
         items: [

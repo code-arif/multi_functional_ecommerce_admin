@@ -154,5 +154,6 @@ export const chatApi = {
 
 // Notifications & RBAC
 export { notificationApi } from './notification'
+export { wishlistApi } from './wishlist'
 export { roleApi, adminStaffApi } from './role'
 export { permissionApi } from './permission'
