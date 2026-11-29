@@ -151,7 +151,7 @@
                     </div>
 
                     <!-- Financial & Performance Quick Stats -->
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4 border-t"
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4 border-t"
                         :style="{ borderColor: 'var(--border)' }">
                         <div class="p-3 rounded-xl bg-gray-50/80 border border-gray-100 text-center">
                             <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1 flex items-center justify-center gap-1">
@@ -202,6 +202,15 @@
                                 {{ vendor.products_count ?? vendor.products?.length ?? 0 }} <span class="text-xs font-normal text-gray-500">products</span>
                             </p>
                             <span class="text-[10px] text-gray-400">{{ vendor.total_orders ?? vendor.orders?.length ?? 0 }} orders</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-50/80 border border-gray-100 text-center col-span-2 sm:col-span-1">
+                            <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1 flex items-center justify-center gap-1">
+                                <UsersIcon class="w-3.5 h-3.5 text-emerald-600" /> Store Followers
+                            </p>
+                            <p class="text-lg md:text-xl font-black" :style="{ color: 'var(--text-primary)' }">
+                                {{ Number(followersPagination?.total ?? vendor.followers_count ?? 0).toLocaleString() }}
+                            </p>
+                            <span class="text-[10px] text-gray-400">subscribers</span>
                         </div>
                     </div>
                 </div>
@@ -717,6 +726,128 @@
                             No orders placed yet
                         </div>
                     </div>
+
+                    <!-- Store Followers (Paginated & Searchable) -->
+                    <div class="card overflow-visible">
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <h3 class="font-bold text-sm flex items-center gap-1.5" :style="{ color: 'var(--text-primary)' }">
+                                <UsersIcon class="w-4 h-4 text-emerald-600" />
+                                Store Followers ({{ followersPagination?.total ?? vendor.followers_count ?? storeFollowers.length }})
+                            </h3>
+                            <span v-if="followersPagination?.total" class="text-xs text-gray-500">
+                                Showing {{ followersPagination.from || 0 }}–{{ followersPagination.to || 0 }} of {{ followersPagination.total }}
+                            </span>
+                        </div>
+
+                        <div class="px-5 py-3 bg-gray-50/70 border-b flex flex-wrap items-center gap-2.5"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <div class="relative flex-1 min-w-[200px]">
+                                <MagnifyingGlassIcon class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    v-model="followerFilters.search"
+                                    type="text"
+                                    placeholder="Search follower name, email, or phone..."
+                                    class="w-full h-8 pl-9 pr-7 text-xs border border-gray-300 rounded-lg bg-white outline-none focus:border-emerald-600"
+                                    @keyup.enter="triggerFollowerSearch"
+                                />
+                                <button
+                                    v-if="followerFilters.search"
+                                    type="button"
+                                    @click="clearFollowerSearch"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                >
+                                    <XMarkIcon class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                            <div class="w-40">
+                                <SelectBox
+                                    v-model="followerFilters.sort"
+                                    :options="followerSortOptions"
+                                    size="sm"
+                                    full-width
+                                    @change="loadStoreFollowers(1)"
+                                />
+                            </div>
+                            <div class="w-28">
+                                <SelectBox
+                                    v-model="followerFilters.per_page"
+                                    :options="productPerPageOptions"
+                                    size="sm"
+                                    full-width
+                                    @change="loadStoreFollowers(1)"
+                                />
+                            </div>
+                        </div>
+
+                        <div v-if="followersLoading" class="divide-y divide-gray-100">
+                            <div v-for="i in 3" :key="i" class="flex items-center gap-3 px-5 py-3 animate-pulse">
+                                <div class="w-9 h-9 rounded-full bg-gray-200 shrink-0" />
+                                <div class="flex-1 space-y-2">
+                                    <div class="h-3.5 bg-gray-200 rounded w-1/3" />
+                                    <div class="h-3 bg-gray-100 rounded w-1/4" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-else-if="storeFollowers.length" class="divide-y divide-gray-100">
+                            <div v-for="f in storeFollowers" :key="f.uuid"
+                                class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 hover:bg-gray-50/50 transition">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center border border-emerald-100">
+                                        <img v-if="f.customer?.avatar_url" :src="f.customer.avatar_url" class="w-full h-full object-cover" />
+                                        <span v-else>{{ (f.customer?.name || '?').slice(0, 2).toUpperCase() }}</span>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold truncate text-gray-800">{{ f.customer?.name || 'Customer' }}</p>
+                                        <p class="text-xs text-gray-500 truncate">{{ f.customer?.email || f.customer?.phone || '—' }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="text-gray-600 font-medium">{{ f.orders_count || 0 }} shop orders</span>
+                                    <span
+                                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                                        :class="f.notify_new_products ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+                                    >
+                                        {{ f.notify_new_products ? 'Subscribed' : 'Muted' }}
+                                    </span>
+                                    <span class="text-gray-400">{{ formatDate(f.followed_at) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="p-8 text-center text-sm text-gray-400">
+                            <UsersIcon class="w-8 h-8 mx-auto mb-2 opacity-50" />
+                            {{ followerFilters.search ? 'No matching followers found' : 'No customers following this store yet' }}
+                        </div>
+
+                        <div v-if="followersPagination && followersPagination.last_page > 1"
+                            class="flex items-center justify-between px-5 py-3 border-t bg-gray-50/70"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <p class="text-xs text-gray-500">
+                                Page {{ followersPagination.current_page }} of {{ followersPagination.last_page }}
+                            </p>
+                            <div class="flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    @click="loadStoreFollowers(followersPagination.current_page - 1)"
+                                    :disabled="followersPagination.current_page <= 1 || followersLoading"
+                                    class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 inline-flex items-center gap-1"
+                                >
+                                    <ChevronLeftIcon class="w-3.5 h-3.5" />
+                                    Prev
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="loadStoreFollowers(followersPagination.current_page + 1)"
+                                    :disabled="followersPagination.current_page >= followersPagination.last_page || followersLoading"
+                                    class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 inline-flex items-center gap-1"
+                                >
+                                    Next
+                                    <ChevronRightIcon class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </template>
@@ -892,6 +1023,7 @@ import {
     MagnifyingGlassIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
+    UsersIcon,
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -912,6 +1044,23 @@ const productFilters = reactive({
 })
 let productSearchTimer = null
 let skipProductSearchWatch = false
+
+const storeFollowers = ref([])
+const followersPagination = ref(null)
+const followersLoading = ref(false)
+const followerFilters = reactive({
+    search: '',
+    sort: 'newest',
+    per_page: 10,
+})
+let followerSearchTimer = null
+let skipFollowerSearchWatch = false
+
+const followerSortOptions = [
+    { value: 'newest', label: 'Newest Followers' },
+    { value: 'oldest', label: 'Oldest Followers' },
+    { value: 'name', label: 'Customer Name (A-Z)' },
+]
 
 const statusOptions = [
     { value: 'active', label: 'Active' },
@@ -1187,6 +1336,36 @@ function clearProductSearch() {
     loadStoreProducts(1)
 }
 
+async function loadStoreFollowers(page = 1) {
+    followersLoading.value = true
+    try {
+        const res = await vendorApi.followers(route.params.id, {
+            page,
+            per_page: followerFilters.per_page,
+            search: followerFilters.search.trim() || undefined,
+            sort: followerFilters.sort,
+        })
+        storeFollowers.value = res.data.data || []
+        followersPagination.value = res.data.pagination || null
+    } catch {
+        toast.error('Failed to load vendor store followers')
+    } finally {
+        followersLoading.value = false
+    }
+}
+
+function triggerFollowerSearch() {
+    if (followerSearchTimer) clearTimeout(followerSearchTimer)
+    loadStoreFollowers(1)
+}
+
+function clearFollowerSearch() {
+    if (followerSearchTimer) clearTimeout(followerSearchTimer)
+    if (followerFilters.search !== '') skipFollowerSearchWatch = true
+    followerFilters.search = ''
+    loadStoreFollowers(1)
+}
+
 async function fetchVendor() {
     try {
         loading.value = true
@@ -1194,6 +1373,7 @@ async function fetchVendor() {
         vendor.value = res.data.data
         newStatus.value = vendor.value.status
         loadStoreProducts(1)
+        loadStoreFollowers(1)
     } catch (err) {
         console.error('Vendor details error:', err)
         toast.error('Failed to load vendor details')
@@ -1211,8 +1391,18 @@ watch(() => productFilters.search, () => {
     productSearchTimer = setTimeout(() => loadStoreProducts(1), 300)
 })
 
+watch(() => followerFilters.search, () => {
+    if (skipFollowerSearchWatch) {
+        skipFollowerSearchWatch = false
+        return
+    }
+    if (followerSearchTimer) clearTimeout(followerSearchTimer)
+    followerSearchTimer = setTimeout(() => loadStoreFollowers(1), 300)
+})
+
 onUnmounted(() => {
     if (productSearchTimer) clearTimeout(productSearchTimer)
+    if (followerSearchTimer) clearTimeout(followerSearchTimer)
 })
 
 onMounted(() => {

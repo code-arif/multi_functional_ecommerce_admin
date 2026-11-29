@@ -197,6 +197,7 @@ const navGroups = [
             { name: 'All Vendors', to: '/vendors', icon: BuildingStorefrontIcon },
             { name: 'Pending Applications', to: '/vendors/pending', icon: ClipboardDocumentListIcon },
             { name: 'KYC Documents Queue', to: '/vendors/documents', icon: IdentificationIcon },
+            { name: 'Store Followers', to: '/vendors/followers', icon: UsersIcon },
             { name: 'Deleted Vendors', to: '/vendors/deleted', icon: TrashIcon },
            // { name: 'Vendor Payouts', to: '/vendor-payouts', icon: BanknotesIcon },
         ]

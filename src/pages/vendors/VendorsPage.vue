@@ -175,6 +175,7 @@
                             <th class="list-th">Shop &amp; Vendor</th>
                             <th class="list-th">Contact</th>
                             <th class="list-th">Products</th>
+                            <th class="list-th">Followers</th>
                             <th class="list-th">Sales</th>
                             <th class="list-th">Rating</th>
                             <th class="list-th">Status</th>
@@ -184,7 +185,7 @@
                     </thead>
                     <tbody>
                         <tr v-if="loading">
-                            <td :colspan="8" class="text-center py-16">
+                            <td :colspan="9" class="text-center py-16">
                                 <div class="flex flex-col items-center gap-3" :style="{ color: 'var(--text-muted)' }">
                                     <svg class="w-7 h-7 animate-spin" :style="{ color: 'var(--color-primary)' }" fill="none" viewBox="0 0 24 24">
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -195,7 +196,7 @@
                             </td>
                         </tr>
                         <tr v-else-if="!vendors.length">
-                            <td :colspan="8" class="text-center py-16">
+                            <td :colspan="9" class="text-center py-16">
                                 <div class="flex flex-col items-center gap-2" :style="{ color: 'var(--text-muted)' }">
                                     <BuildingStorefrontIcon class="w-10 h-10" :style="{ color: 'var(--text-muted)' }" />
                                     <p class="text-sm font-medium">No vendors found</p>
@@ -240,6 +241,13 @@
                                                 backgroundColor: 'var(--color-primary)'
                                             }"></div>
                                     </div>
+                                </div>
+                            </td>
+                            <!-- Followers -->
+                            <td class="list-td">
+                                <div class="flex items-center gap-1.5">
+                                    <UsersIcon class="w-3.5 h-3.5" :style="{ color: 'var(--color-primary)' }" />
+                                    <span class="list-count">{{ Number(v.followers_count || 0).toLocaleString() }}</span>
                                 </div>
                             </td>
                             <!-- Sales -->
@@ -437,6 +445,7 @@ import {
     TrashIcon,
     XMarkIcon,
     MagnifyingGlassIcon,
+    UsersIcon,
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -494,6 +503,7 @@ const sortOptions = [
     { value: 'latest', label: 'Latest' },
     { value: 'oldest', label: 'Oldest' },
     { value: 'name', label: 'Name A-Z' },
+    { value: 'followers', label: 'Most Followers' },
     { value: 'rating', label: 'Highest Rated' },
     { value: 'products', label: 'Most Products' },
     { value: 'sales', label: 'Most Sales' },

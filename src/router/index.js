@@ -175,6 +175,12 @@ const routes = [
                 component: () => import("@/pages/vendors/DeletedVendorsPage.vue"),
             },
             {
+                path: "vendors/followers",
+                name: "vendors-followers",
+                component: () => import("@/pages/vendors/VendorFollowersPage.vue"),
+                meta: { requiresAuth: true }
+            },
+            {
                 path: "vendors/:id",
                 name: "vendors-detail",
                 component: () => import("@/pages/vendors/VendorDetailPage.vue"),
