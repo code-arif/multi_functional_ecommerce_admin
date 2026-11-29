@@ -433,7 +433,15 @@
             </div>
             <div>
               <p class="text-gray-400 text-xs mb-1">Owner</p>
-              <p class="text-gray-700 font-medium">
+              <router-link
+                v-if="product.owner_type === 'vendor' && product.vendor?.uuid"
+                :to="{ name: 'vendors-detail', params: { id: product.vendor.uuid } }"
+                class="font-medium hover:underline"
+                :style="{ color: 'var(--color-primary)' }"
+              >
+                {{ product.vendor.shop_name || 'Vendor' }}
+              </router-link>
+              <p v-else class="text-gray-700 font-medium">
                 {{ product.owner_type === 'vendor' ? (product.vendor?.shop_name || 'Vendor') : 'Platform Catalog' }}
               </p>
             </div>
