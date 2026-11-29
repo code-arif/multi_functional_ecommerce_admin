@@ -6,6 +6,7 @@ export const vendorApi = {
   pending:          p           => client.get('/admin/vendors/pending', { params: p }),
   trashed:          p           => client.get('/admin/vendors/trashed', { params: p }),
   show:             id          => client.get(`/admin/vendors/${id}`),
+  products:         (id, p)     => client.get(`/admin/vendors/${id}/products`, { params: p }),
   create:           d           => client.post('/admin/vendors/store', d),
   updateStatus:     (id, s)     => client.patch(`/admin/vendors/${id}/status`, { status: s }),
   updateCommission: (id, d)     => client.put(`/admin/vendors/${id}/commission`, d),

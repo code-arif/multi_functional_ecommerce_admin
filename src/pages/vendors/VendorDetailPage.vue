@@ -512,18 +512,94 @@
                         </div>
                     </div>
 
-                    <!-- Products Catalog -->
-                    <div class="card overflow-hidden">
-                        <div class="flex items-center justify-between px-5 py-4 border-b"
+                    <!-- Products Catalog (Paginated & Searchable for 100+ products) -->
+                    <div class="card overflow-visible">
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b"
                             :style="{ borderColor: 'var(--border-light)' }">
                             <h3 class="font-bold text-sm flex items-center gap-1.5" :style="{ color: 'var(--text-primary)' }">
                                 <ShoppingBagIcon class="w-4 h-4 text-emerald-600" />
-                                Store Products ({{ vendor.products_count ?? vendor.products?.length ?? 0 }})
+                                Store Products ({{ productsPagination?.total ?? vendor.products_count ?? storeProducts.length }})
                             </h3>
-                            <span class="text-xs text-gray-500">Showing top {{ Math.min(vendor.products?.length || 0, 10) }}</span>
+                            <span v-if="productsPagination?.total" class="text-xs text-gray-500">
+                                Showing {{ productsPagination.from || 0 }}–{{ productsPagination.to || 0 }} of {{ productsPagination.total }}
+                            </span>
                         </div>
-                        <div v-if="vendor.products?.length" class="divide-y divide-gray-100">
-                            <div v-for="p in vendor.products.slice(0, 10)" :key="p.uuid || p.id"
+
+                        <!-- Search & Filter Bar -->
+                        <div class="px-5 py-3 bg-gray-50/70 border-b flex flex-wrap items-center gap-2.5"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <div class="relative flex-1 min-w-[200px]">
+                                <MagnifyingGlassIcon class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    v-model="productFilters.search"
+                                    type="text"
+                                    placeholder="Search product name or SKU..."
+                                    class="w-full h-8 pl-9 pr-7 text-xs border border-gray-300 rounded-lg bg-white outline-none focus:border-emerald-600"
+                                    @keyup.enter="triggerProductSearch"
+                                />
+                                <button
+                                    v-if="productFilters.search"
+                                    type="button"
+                                    @click="clearProductSearch"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                >
+                                    <XMarkIcon class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                            <div class="w-32">
+                                <SelectBox
+                                    v-model="productFilters.status"
+                                    :options="productStatusOptions"
+                                    placeholder="All Status"
+                                    size="sm"
+                                    full-width
+                                    @change="loadStoreProducts(1)"
+                                />
+                            </div>
+                            <div class="w-32">
+                                <SelectBox
+                                    v-model="productFilters.stock"
+                                    :options="productStockOptions"
+                                    placeholder="All Stock"
+                                    size="sm"
+                                    full-width
+                                    @change="loadStoreProducts(1)"
+                                />
+                            </div>
+                            <div class="w-40">
+                                <SelectBox
+                                    v-model="productFilters.sort"
+                                    :options="productSortOptions"
+                                    size="sm"
+                                    full-width
+                                    @change="loadStoreProducts(1)"
+                                />
+                            </div>
+                            <div class="w-28">
+                                <SelectBox
+                                    v-model="productFilters.per_page"
+                                    :options="productPerPageOptions"
+                                    size="sm"
+                                    full-width
+                                    @change="loadStoreProducts(1)"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div v-if="productsLoading" class="divide-y divide-gray-100">
+                            <div v-for="i in 4" :key="i" class="flex items-center gap-3 px-5 py-3 animate-pulse">
+                                <div class="w-12 h-12 rounded-lg bg-gray-200 shrink-0" />
+                                <div class="flex-1 space-y-2">
+                                    <div class="h-3.5 bg-gray-200 rounded w-1/2" />
+                                    <div class="h-3 bg-gray-100 rounded w-1/3" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Rows -->
+                        <div v-else-if="storeProducts.length" class="divide-y divide-gray-100">
+                            <div v-for="p in storeProducts" :key="p.uuid || p.id"
                                 class="flex items-center gap-3 px-5 py-3 hover:bg-gray-50/50 transition cursor-pointer"
                                 @click="$router.push(`/products/${p.uuid || p.id}`)">
                                 <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-gray-200 bg-gray-100">
@@ -561,7 +637,36 @@
                         </div>
                         <div v-else class="p-8 text-center text-sm text-gray-400">
                             <ShoppingBagIcon class="w-8 h-8 mx-auto mb-2 opacity-50" />
-                            No products listed yet
+                            {{ productFilters.search || productFilters.status || productFilters.stock ? 'No matching products found' : 'No products listed yet' }}
+                        </div>
+
+                        <!-- Pagination Footer -->
+                        <div v-if="productsPagination && productsPagination.last_page > 1"
+                            class="flex items-center justify-between px-5 py-3 border-t bg-gray-50/70"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <p class="text-xs text-gray-500">
+                                Page {{ productsPagination.current_page }} of {{ productsPagination.last_page }}
+                            </p>
+                            <div class="flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    @click="loadStoreProducts(productsPagination.current_page - 1)"
+                                    :disabled="productsPagination.current_page <= 1 || productsLoading"
+                                    class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 inline-flex items-center gap-1"
+                                >
+                                    <ChevronLeftIcon class="w-3.5 h-3.5" />
+                                    Prev
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="loadStoreProducts(productsPagination.current_page + 1)"
+                                    :disabled="productsPagination.current_page >= productsPagination.last_page || productsLoading"
+                                    class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-40 inline-flex items-center gap-1"
+                                >
+                                    Next
+                                    <ChevronRightIcon class="w-3.5 h-3.5" />
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -749,7 +854,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import BreadcrumbHeader from '@ecom/ui/components/BreadcrumbHeader.vue'
@@ -784,6 +889,9 @@ import {
     CurrencyDollarIcon,
     ArrowDownTrayIcon,
     DevicePhoneMobileIcon,
+    MagnifyingGlassIcon,
+    ChevronLeftIcon,
+    ChevronRightIcon,
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -792,11 +900,52 @@ const vendor = ref(null)
 const loading = ref(true)
 const newStatus = ref('')
 
+const storeProducts = ref([])
+const productsPagination = ref(null)
+const productsLoading = ref(false)
+const productFilters = reactive({
+    search: '',
+    status: '',
+    stock: '',
+    sort: 'popular',
+    per_page: 10,
+})
+let productSearchTimer = null
+let skipProductSearchWatch = false
+
 const statusOptions = [
     { value: 'active', label: 'Active' },
     { value: 'pending', label: 'Pending' },
     { value: 'suspended', label: 'Suspended' },
     { value: 'rejected', label: 'Rejected' },
+]
+
+const productStatusOptions = [
+    { value: '', label: 'All Status' },
+    { value: 'active', label: 'Active' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'inactive', label: 'Inactive' },
+    { value: 'draft', label: 'Draft' },
+]
+
+const productStockOptions = [
+    { value: '', label: 'All Stock' },
+    { value: 'in_stock', label: 'In Stock' },
+    { value: 'out_of_stock', label: 'Out of Stock' },
+]
+
+const productSortOptions = [
+    { value: 'popular', label: 'Top Selling' },
+    { value: 'latest', label: 'Newest First' },
+    { value: 'name', label: 'Name A–Z' },
+    { value: 'price_desc', label: 'Price: High to Low' },
+    { value: 'price_asc', label: 'Price: Low to High' },
+]
+
+const productPerPageOptions = [
+    { value: 10, label: '10 / page' },
+    { value: 20, label: '20 / page' },
+    { value: 50, label: '50 / page' },
 ]
 
 const breadcrumbItems = computed(() => [
@@ -1006,12 +1155,45 @@ async function submitCommission() {
     }
 }
 
+async function loadStoreProducts(page = 1) {
+    productsLoading.value = true
+    try {
+        const res = await vendorApi.products(route.params.id, {
+            page,
+            per_page: productFilters.per_page,
+            search: productFilters.search.trim() || undefined,
+            status: productFilters.status || undefined,
+            stock: productFilters.stock || undefined,
+            sort: productFilters.sort,
+        })
+        storeProducts.value = res.data.data || []
+        productsPagination.value = res.data.pagination || null
+    } catch {
+        toast.error('Failed to load vendor store products')
+    } finally {
+        productsLoading.value = false
+    }
+}
+
+function triggerProductSearch() {
+    if (productSearchTimer) clearTimeout(productSearchTimer)
+    loadStoreProducts(1)
+}
+
+function clearProductSearch() {
+    if (productSearchTimer) clearTimeout(productSearchTimer)
+    if (productFilters.search !== '') skipProductSearchWatch = true
+    productFilters.search = ''
+    loadStoreProducts(1)
+}
+
 async function fetchVendor() {
     try {
         loading.value = true
         const res = await vendorApi.show(route.params.id)
         vendor.value = res.data.data
         newStatus.value = vendor.value.status
+        loadStoreProducts(1)
     } catch (err) {
         console.error('Vendor details error:', err)
         toast.error('Failed to load vendor details')
@@ -1019,6 +1201,19 @@ async function fetchVendor() {
         loading.value = false
     }
 }
+
+watch(() => productFilters.search, () => {
+    if (skipProductSearchWatch) {
+        skipProductSearchWatch = false
+        return
+    }
+    if (productSearchTimer) clearTimeout(productSearchTimer)
+    productSearchTimer = setTimeout(() => loadStoreProducts(1), 300)
+})
+
+onUnmounted(() => {
+    if (productSearchTimer) clearTimeout(productSearchTimer)
+})
 
 onMounted(() => {
     fetchVendor()
