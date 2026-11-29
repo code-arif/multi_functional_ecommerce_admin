@@ -61,8 +61,34 @@
 
         <!-- Filter Panel -->
         <div class="card p-4 mb-4 relative">
-            <!-- Single row: All filters in one responsive line -->
+            <!-- Single row: Search + filters in one responsive line -->
             <div class="flex flex-wrap items-end gap-3">
+                <div class="list-filter-item list-filter-item--wide flex-1 min-w-[220px]">
+                    <label class="label">Search</label>
+                    <div class="relative">
+                        <MagnifyingGlassIcon
+                            class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                            :style="{ color: 'var(--text-muted)' }"
+                        />
+                        <input
+                            v-model="filters.search"
+                            type="text"
+                            placeholder="Search shop, owner, email, or phone..."
+                            class="input input-sm w-full pl-9 pr-8"
+                            @keyup.enter="triggerImmediateSearch"
+                        />
+                        <button
+                            v-if="filters.search"
+                            type="button"
+                            @click="clearSearch"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 hover:opacity-80"
+                            :style="{ color: 'var(--text-muted)' }"
+                            title="Clear search"
+                        >
+                            <XMarkIcon class="w-3.5 h-3.5" />
+                        </button>
+                    </div>
+                </div>
                 <div class="list-filter-item">
                     <label class="label">Status</label>
                     <SelectBox
@@ -387,7 +413,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import BreadcrumbHeader from '@ecom/ui/components/BreadcrumbHeader.vue'
@@ -409,7 +435,8 @@ import {
     EyeIcon,
     CheckIcon,
     TrashIcon,
-    XMarkIcon
+    XMarkIcon,
+    MagnifyingGlassIcon,
 } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
@@ -425,6 +452,7 @@ const breadcrumbItems = computed(() => [
 ])
 
 const filters = reactive({
+    search: '',
     status: '',
     verified: '',
     products: '',
@@ -486,7 +514,34 @@ const joinPresets = [
 
 const stats = reactive({ total: 0, active: 0, pending: 0, suspended: 0 })
 
+let searchDebounceTimer = null
+let skipNextSearchWatch = false
+
+function clearPendingSearchTimer() {
+    if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer)
+        searchDebounceTimer = null
+    }
+}
+
+function triggerImmediateSearch() {
+    clearPendingSearchTimer()
+    load(1)
+}
+
+function clearSearch() {
+    clearPendingSearchTimer()
+    skipNextSearchWatch = true
+    filters.search = ''
+    load(1)
+}
+
 function resetFilters() {
+    clearPendingSearchTimer()
+    if (filters.search !== '') {
+        skipNextSearchWatch = true
+    }
+    filters.search = ''
     filters.status = ''
     filters.verified = ''
     filters.products = ''
@@ -532,7 +587,7 @@ async function load(page = 1) {
     try {
         const params = {
             page,
-
+            search: filters.search.trim() || undefined,
             status: filters.status || undefined,
             verified: filters.verified || undefined,
             products: filters.products || undefined,
@@ -683,6 +738,21 @@ async function submitReasonAction() {
 }
 
 onMounted(() => load())
+
+onUnmounted(() => {
+    clearPendingSearchTimer()
+})
+
+watch(() => filters.search, () => {
+    if (skipNextSearchWatch) {
+        skipNextSearchWatch = false
+        return
+    }
+    clearPendingSearchTimer()
+    searchDebounceTimer = setTimeout(() => {
+        load(1)
+    }, 300)
+})
 
 watch(() => route.path, () => {
     load(1)

@@ -10,9 +10,9 @@
           <input
             v-model="filters.search"
             type="text"
-            placeholder="Shop name or document no..."
+            placeholder="Shop name, email, or document no..."
             class="input input-sm w-full"
-            @keyup.enter="load(1)"
+            @keyup.enter="triggerImmediateSearch"
           />
         </div>
         <div class="list-filter-item">
@@ -250,7 +250,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useToast } from 'vue-toastification'
 import BreadcrumbHeader from '@ecom/ui/components/BreadcrumbHeader.vue'
 import StatusBadge from '@ecom/ui/components/StatusBadge.vue'
@@ -317,7 +317,17 @@ function formatDate(d) {
   return new Date(d).toLocaleDateString('en-BD', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
+let searchTimer = null
+let skipSearchWatch = false
+
+function triggerImmediateSearch() {
+  if (searchTimer) clearTimeout(searchTimer)
+  load(1)
+}
+
 function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer)
+  if (filters.search !== '') skipSearchWatch = true
   filters.search = ''
   filters.status = ''
   filters.type = ''
@@ -329,7 +339,7 @@ async function load(page = 1) {
   try {
     const params = {
       page,
-      search: filters.search || undefined,
+      search: filters.search.trim() || undefined,
       status: filters.status || undefined,
       type: filters.type || undefined,
     }
@@ -402,4 +412,17 @@ async function submitReject() {
 }
 
 onMounted(() => load())
+
+onUnmounted(() => {
+  if (searchTimer) clearTimeout(searchTimer)
+})
+
+watch(() => filters.search, () => {
+  if (skipSearchWatch) {
+    skipSearchWatch = false
+    return
+  }
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => load(1), 300)
+})
 </script>

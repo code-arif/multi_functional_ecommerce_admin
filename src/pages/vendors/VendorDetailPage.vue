@@ -518,31 +518,44 @@
                             :style="{ borderColor: 'var(--border-light)' }">
                             <h3 class="font-bold text-sm flex items-center gap-1.5" :style="{ color: 'var(--text-primary)' }">
                                 <ShoppingBagIcon class="w-4 h-4 text-emerald-600" />
-                                Store Products ({{ vendor.products?.length || 0 }})
+                                Store Products ({{ vendor.products_count ?? vendor.products?.length ?? 0 }})
                             </h3>
-                            <span class="text-xs text-gray-500">Showing top {{ Math.min(vendor.products?.length || 0, 5) }}</span>
+                            <span class="text-xs text-gray-500">Showing top {{ Math.min(vendor.products?.length || 0, 10) }}</span>
                         </div>
                         <div v-if="vendor.products?.length" class="divide-y divide-gray-100">
-                            <div v-for="p in vendor.products.slice(0, 5)" :key="p.id"
+                            <div v-for="p in vendor.products.slice(0, 10)" :key="p.uuid || p.id"
                                 class="flex items-center gap-3 px-5 py-3 hover:bg-gray-50/50 transition cursor-pointer"
                                 @click="$router.push(`/products/${p.uuid || p.id}`)">
-                                <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-gray-200">
-                                    <img v-if="p.thumbnail || p.image" :src="p.thumbnail || p.image" :alt="p.name"
+                                <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-gray-200 bg-gray-100">
+                                    <img v-if="p.thumbnail_url || p.thumbnail || p.image" :src="p.thumbnail_url || p.thumbnail || p.image" :alt="p.name"
                                         class="w-full h-full object-cover" />
-                                    <div v-else class="w-full h-full flex items-center justify-center text-xs text-gray-400 bg-gray-100">
+                                    <div v-else class="w-full h-full flex items-center justify-center text-xs text-gray-400">
                                         No img
                                     </div>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-semibold truncate text-gray-800">{{ p.name }}</p>
-                                    <div class="flex items-center gap-2 text-xs text-gray-500">
-                                        <span>৳{{ Number(p.price || 0).toLocaleString() }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <p class="text-sm font-semibold truncate text-gray-800">{{ p.name }}</p>
+                                        <StatusBadge v-if="p.status" :value="p.status" />
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-0.5">
+                                        <span v-if="p.type === 'variable' && p.price_range?.min !== null">
+                                            ৳{{ Number(p.price_range.min || 0).toLocaleString() }}
+                                            <template v-if="p.price_range.max && p.price_range.max !== p.price_range.min">
+                                                – ৳{{ Number(p.price_range.max).toLocaleString() }}
+                                            </template>
+                                        </span>
+                                        <span v-else>৳{{ Number(p.current_price ?? p.price ?? 0).toLocaleString() }}</span>
                                         <span>•</span>
                                         <span>{{ p.total_sold || 0 }} sold</span>
+                                        <template v-if="p.sku">
+                                            <span>•</span>
+                                            <span>SKU: {{ p.sku }}</span>
+                                        </template>
                                     </div>
                                 </div>
-                                <span class="text-xs font-semibold" :class="p.stock > 0 ? 'text-emerald-600' : 'text-rose-600'">
-                                    {{ p.stock > 0 ? `${p.stock} in stock` : 'Out of stock' }}
+                                <span class="text-xs font-semibold shrink-0" :class="(p.stock_quantity ?? p.stock ?? 0) > 0 ? 'text-emerald-600' : 'text-rose-600'">
+                                    {{ (p.stock_quantity ?? p.stock ?? 0) > 0 ? `${p.stock_quantity ?? p.stock} in stock` : 'Out of stock' }}
                                 </span>
                             </div>
                         </div>

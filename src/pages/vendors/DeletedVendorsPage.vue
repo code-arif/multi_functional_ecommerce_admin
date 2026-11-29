@@ -17,9 +17,9 @@
         <input
           v-model="search"
           type="text"
-          placeholder="Search by shop name or email..."
+          placeholder="Search shop, owner, email, or phone..."
           class="input input-sm w-full"
-          @keyup.enter="load(1)"
+          @keyup.enter="triggerImmediateSearch"
         />
       </div>
       <button @click="load(1)" class="btn-primary text-xs py-2 px-4">Search</button>
@@ -183,7 +183,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useToast } from 'vue-toastification'
 import BreadcrumbHeader from '@ecom/ui/components/BreadcrumbHeader.vue'
 import StatusBadge from '@ecom/ui/components/StatusBadge.vue'
@@ -225,7 +225,17 @@ function formatRelative(d) {
   return `${Math.floor(days / 30)}mo ago`
 }
 
+let searchTimer = null
+let skipSearchWatch = false
+
+function triggerImmediateSearch() {
+  if (searchTimer) clearTimeout(searchTimer)
+  load(1)
+}
+
 function resetSearch() {
+  if (searchTimer) clearTimeout(searchTimer)
+  if (search.value !== '') skipSearchWatch = true
   search.value = ''
   load(1)
 }
@@ -289,4 +299,17 @@ async function doForceDelete() {
 }
 
 onMounted(() => load(1))
+
+onUnmounted(() => {
+  if (searchTimer) clearTimeout(searchTimer)
+})
+
+watch(search, () => {
+  if (skipSearchWatch) {
+    skipSearchWatch = false
+    return
+  }
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => load(1), 300)
+})
 </script>
