@@ -54,7 +54,7 @@
         </td>
 
         <td class="table-cell">
-          <StatusBadge :value="item.type" />
+          <StatusBadge :value="item.type" class="!rounded-sm" />
         </td>
 
         <!-- <td class="table-cell">
@@ -104,23 +104,23 @@
         </td>
 
         <td class="table-cell">
-          <StatusBadge :value="item.category?.name" />
+          <StatusBadge :value="item.category?.name" class="!rounded-sm" />
         </td>
 
         <td class="table-cell">
-          <StatusBadge :value="item.brand?.name" />
+          <StatusBadge :value="item.brand?.name" class="!rounded-sm" />
         </td>
 
         <td class="table-cell">
           <span
             v-if="item.owner_type === 'vendor'"
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700"
+            class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-indigo-50 text-indigo-700"
           >
             {{ item.vendor?.shop_name || 'Vendor' }}
           </span>
           <span
             v-else
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700"
+            class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-emerald-50 text-emerald-700"
           >
             Platform
           </span>
