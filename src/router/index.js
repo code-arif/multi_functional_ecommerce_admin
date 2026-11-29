@@ -59,6 +59,12 @@ const routes = [
                 component: () => import("@/pages/wishlists/WishlistsPage.vue"),
                 meta: { requiresAuth: true }
             },
+            {
+                path: "questions",
+                name: "questions",
+                component: () => import("@/pages/questions/ProductQuestionsPage.vue"),
+                meta: { requiresAuth: true }
+            },
 
             // Orders
             {

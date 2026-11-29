@@ -210,6 +210,7 @@ const navGroups = [
             { name: 'Brands', to: '/brands', icon: StarIcon },
             { name: 'Products', to: '/products', icon: ShoppingBagIcon },
             { name: 'Customer Wishlists', to: '/wishlists', icon: HeartIcon },
+            { name: 'Product Q&A Monitor', to: '/questions', icon: ChatBubbleLeftRightIcon },
             { name: 'Coupons', to: '/coupons', icon: TicketIcon },
             // { name: 'Affiliate', to: '/affiliate', icon: LinkIcon },
         ]
