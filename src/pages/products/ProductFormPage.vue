@@ -404,12 +404,32 @@
               </div>
               <div>
                 <label class="label">Category</label>
-                <SelectBox v-model="form.category_id" :options="categoryOptions" placeholder="No Category" full-width />
+                <SelectBox
+                  v-model="form.category_id"
+                  :options="categoryOptions"
+                  placeholder="No Category"
+                  searchable
+                  remote
+                  :loading="categoryLoading"
+                  full-width
+                  @search="onCategorySearch"
+                  @change="onCategoryChange"
+                />
                 <p v-if="errors.category_id" class="text-red-500 text-xs mt-1">{{ errors.category_id[0] }}</p>
               </div>
               <div>
                 <label class="label">Brand</label>
-                <SelectBox v-model="form.brand_id" :options="brandOptions" placeholder="No Brand" full-width />
+                <SelectBox
+                  v-model="form.brand_id"
+                  :options="brandOptions"
+                  placeholder="No Brand"
+                  searchable
+                  remote
+                  :loading="brandLoading"
+                  full-width
+                  @search="onBrandSearch"
+                  @change="onBrandChange"
+                />
                 <p v-if="errors.brand_id" class="text-red-500 text-xs mt-1">{{ errors.brand_id[0] }}</p>
               </div>
             </div>
@@ -486,15 +506,27 @@ const statusOptions = [
   { value: 'draft', label: 'Draft' },
 ]
 
-const categoryOptions = computed(() => [
-  { value: null, label: 'No Category' },
-  ...categories.value.map(c => ({ value: c.id, label: c.name }))
-])
+const categoryOptions = computed(() => {
+  const list = [...categories.value]
+  if (selectedCategory.value && !list.some(c => Number(c.id) === Number(selectedCategory.value.id))) {
+    list.unshift(selectedCategory.value)
+  }
+  return [
+    { value: null, label: 'No Category' },
+    ...list.map(c => ({ value: Number(c.id), label: c.name })),
+  ]
+})
 
-const brandOptions = computed(() => [
-  { value: null, label: 'No Brand' },
-  ...brands.value.map(b => ({ value: b.id, label: b.name }))
-])
+const brandOptions = computed(() => {
+  const list = [...brands.value]
+  if (selectedBrand.value && !list.some(b => Number(b.id) === Number(selectedBrand.value.id))) {
+    list.unshift(selectedBrand.value)
+  }
+  return [
+    { value: null, label: 'No Brand' },
+    ...list.map(b => ({ value: Number(b.id), label: b.name })),
+  ]
+})
 
 const vendorOptions = computed(() => {
   const list = [...vendors.value]
@@ -513,8 +545,11 @@ const vendorOptions = computed(() => {
 
 
 const thumbnailPreview = ref(null), thumbnailFile = ref(null)
-const categories = ref([]), brands = ref([])
+const categories = ref([]), selectedCategory = ref(null), categoryLoading = ref(false)
+const brands = ref([]), selectedBrand = ref(null), brandLoading = ref(false)
 const vendors = ref([]), selectedVendor = ref(null), vendorLoading = ref(false)
+let categorySearchTimer = null
+let brandSearchTimer = null
 let vendorSearchTimer = null
 const newTag = ref(''), newAttrValues = ref([])
 const thumbInput = ref(null)
@@ -852,6 +887,70 @@ function removeVideo(index) {
   }
 }
 
+async function fetchCategories(query = '') {
+  categoryLoading.value = true
+  try {
+    const res = await categoryApi.list({
+      search: query.trim() || undefined,
+      per_page: 25,
+    })
+    categories.value = res.data.data || []
+  } catch {
+    categories.value = []
+  } finally {
+    categoryLoading.value = false
+  }
+}
+
+function onCategorySearch(query) {
+  clearTimeout(categorySearchTimer)
+  categoryLoading.value = true
+  categorySearchTimer = setTimeout(() => {
+    fetchCategories(query)
+  }, 300)
+}
+
+function onCategoryChange(id) {
+  if (!id) {
+    selectedCategory.value = null
+    return
+  }
+  const match = categories.value.find(c => Number(c.id) === Number(id))
+  if (match) selectedCategory.value = match
+}
+
+async function fetchBrands(query = '') {
+  brandLoading.value = true
+  try {
+    const res = await brandApi.list({
+      search: query.trim() || undefined,
+      per_page: 25,
+    })
+    brands.value = res.data.data || []
+  } catch {
+    brands.value = []
+  } finally {
+    brandLoading.value = false
+  }
+}
+
+function onBrandSearch(query) {
+  clearTimeout(brandSearchTimer)
+  brandLoading.value = true
+  brandSearchTimer = setTimeout(() => {
+    fetchBrands(query)
+  }, 300)
+}
+
+function onBrandChange(id) {
+  if (!id) {
+    selectedBrand.value = null
+    return
+  }
+  const match = brands.value.find(b => Number(b.id) === Number(id))
+  if (match) selectedBrand.value = match
+}
+
 async function fetchVendors(query = '') {
   vendorLoading.value = true
   try {
@@ -885,13 +984,11 @@ function onVendorChange(uuid) {
 }
 
 onMounted(async () => {
-  const [catRes, brandRes] = await Promise.allSettled([
-    categoryApi.list(),
-    brandApi.list(),
+  await Promise.allSettled([
+    fetchCategories(),
+    fetchBrands(),
     fetchVendors(),
   ])
-  if (catRes.status === 'fulfilled') categories.value = catRes.value.data.data || []
-  if (brandRes.status === 'fulfilled') brands.value = brandRes.value.data.data || []
 
   if (isEdit.value) {
     try {
@@ -901,6 +998,12 @@ onMounted(async () => {
       Object.keys(form).forEach(k => {
         if (p[k] !== undefined) form[k] = p[k]
       })
+
+      form.category_id = p.category?.id ? Number(p.category.id) : (p.category_id ? Number(p.category_id) : null)
+      selectedCategory.value = p.category || null
+
+      form.brand_id = p.brand?.id ? Number(p.brand.id) : (p.brand_id ? Number(p.brand_id) : null)
+      selectedBrand.value = p.brand || null
 
       form.vendor_uuid = p.vendor?.uuid || ''
       selectedVendor.value = p.vendor || null
@@ -945,6 +1048,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  clearTimeout(categorySearchTimer)
+  clearTimeout(brandSearchTimer)
   clearTimeout(vendorSearchTimer)
 })
 </script>

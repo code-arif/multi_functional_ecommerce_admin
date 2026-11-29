@@ -75,11 +75,25 @@
 
                 <!-- Image & Banner -->
                 <div>
-                  <ImagePicker v-model="imageFile" label="Thumbnail Image" :preview-url="category?.image_url || ''" :max-size-m-b="2" />
+                  <ImagePicker
+                    v-model="imageFile"
+                    label="Thumbnail Image"
+                    :preview-url="category?.image_url || ''"
+                    :max-size-m-b="2"
+                    @remove="removeImage = true"
+                    @update:modelValue="val => { if (val) removeImage = false }"
+                  />
                   <p v-if="errors.image" class="text-red-500 text-xs mt-1">{{ errors.image[0] }}</p>
                 </div>
                 <div>
-                  <ImagePicker v-model="bannerFile" label="Banner Image" :preview-url="category?.banner_url || ''" :max-size-m-b="2" />
+                  <ImagePicker
+                    v-model="bannerFile"
+                    label="Banner Image"
+                    :preview-url="category?.banner_url || ''"
+                    :max-size-m-b="2"
+                    @remove="removeBanner = true"
+                    @update:modelValue="val => { if (val) removeBanner = false }"
+                  />
                   <p v-if="errors.banner" class="text-red-500 text-xs mt-1">{{ errors.banner[0] }}</p>
                 </div>
 
@@ -175,6 +189,8 @@ const toast = useToast()
 const saving = ref(false)
 const imageFile = ref(null)
 const bannerFile = ref(null)
+const removeImage = ref(false)
+const removeBanner = ref(false)
 const errors = ref({})
 const formError = ref('')
 
@@ -215,6 +231,8 @@ watch(() => props.show, (newVal) => {
     formError.value = ''
     imageFile.value = null
     bannerFile.value = null
+    removeImage.value = false
+    removeBanner.value = false
     if (props.category) {
       Object.assign(form, {
         name: props.category.name,
@@ -266,8 +284,17 @@ async function save() {
       }
     })
 
-    if (imageFile.value) fd.append('image', imageFile.value)
-    if (bannerFile.value) fd.append('banner', bannerFile.value)
+    if (imageFile.value) {
+      fd.append('image', imageFile.value)
+    } else if (props.category && removeImage.value) {
+      fd.append('remove_image', '1')
+    }
+
+    if (bannerFile.value) {
+      fd.append('banner', bannerFile.value)
+    } else if (props.category && removeBanner.value) {
+      fd.append('remove_banner', '1')
+    }
 
     if (props.category) {
       await categoryApi.update(props.category.uuid, fd)
