@@ -15,18 +15,18 @@
     <transition name="dp-drop">
       <div v-if="isOpen" class="dp-dropdown" @click.stop>
         <div class="dp-cal-header">
-          <button class="dp-nav-btn" @click="goMonth(-1)" :disabled="!canGoMonth(-1)"><ChevronLeftIcon class="w-4 h-4" /></button>
-          <button class="dp-header-title" @click="toggleYearPicker">{{ monthYearLabel }}<ChevronDownIcon class="w-3 h-3 dp-header-chevron" :class="{ 'dp-header-chevron--up': showYearPicker }" /></button>
-          <button class="dp-nav-btn" @click="goMonth(1)" :disabled="!canGoMonth(1)"><ChevronRightIcon class="w-4 h-4" /></button>
+          <button type="button" class="dp-nav-btn" @click="goMonth(-1)" :disabled="!canGoMonth(-1)"><ChevronLeftIcon class="w-4 h-4" /></button>
+          <button type="button" class="dp-header-title" @click="toggleYearPicker">{{ monthYearLabel }}<ChevronDownIcon class="w-3 h-3 dp-header-chevron" :class="{ 'dp-header-chevron--up': showYearPicker }" /></button>
+          <button type="button" class="dp-nav-btn" @click="goMonth(1)" :disabled="!canGoMonth(1)"><ChevronRightIcon class="w-4 h-4" /></button>
         </div>
-        <transition name="dp-year-fade"><div v-if="showYearPicker" class="dp-year-grid"><button v-for="y in yearRange" :key="y" class="dp-year-btn" :class="{ 'dp-year-active': y === viewYear }" @click="pickYear(y)">{{ y }}</button></div></transition>
+        <transition name="dp-year-fade"><div v-if="showYearPicker" class="dp-year-grid"><button type="button" v-for="y in yearRange" :key="y" class="dp-year-btn" :class="{ 'dp-year-active': y === viewYear }" @click="pickYear(y)">{{ y }}</button></div></transition>
         <div class="dp-weekdays"><span v-for="d in dayLabels" :key="d" class="dp-weekday">{{ d }}</span></div>
         <div class="dp-day-grid" role="grid">
-          <button v-for="(day, idx) in calendarDays" :key="idx" role="gridcell" class="dp-day" :class="dayClasses(day)" :disabled="!day.isCurrentMonth || day.isDisabled" @click="pickDay(day)" @mouseenter="onDayMouseEnter(day)">{{ day.dayNum }}</button>
+          <button type="button" v-for="(day, idx) in calendarDays" :key="idx" role="gridcell" class="dp-day" :class="dayClasses(day)" :disabled="!day.isCurrentMonth || day.isDisabled" @click="pickDay(day)" @mouseenter="onDayMouseEnter(day)">{{ day.dayNum }}</button>
         </div>
         <div v-if="range && presets.length" class="dp-footer">
           <div class="dp-footer-label">Quick Select</div>
-          <div class="dp-preset-row"><button v-for="p in presets" :key="p.label" class="dp-preset-btn" @click="applyPreset(p)">{{ p.label }}</button></div>
+          <div class="dp-preset-row"><button type="button" v-for="p in presets" :key="p.label" class="dp-preset-btn" @click="applyPreset(p)">{{ p.label }}</button></div>
         </div>
       </div>
     </transition>

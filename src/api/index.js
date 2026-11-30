@@ -80,11 +80,13 @@ export const reviewApi = {
   destroy: id => client.delete(`/admin/reviews/${id}`),
 }
 
-// Banners
+// Banners (Modules/Cms)
 export const bannerApi = {
-  list:    () => client.get('/admin/banners'),
+  list:    p => client.get('/admin/banners', { params: p }),
+  show:    id => client.get(`/admin/banners/${id}`),
   store:   d  => client.post('/admin/banners', d, { headers: { 'Content-Type': 'multipart/form-data' } }),
   update:  (id,d) => client.post(`/admin/banners/${id}?_method=PUT`, d, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  toggle:  id => client.post(`/admin/banners/${id}/toggle`),
   destroy: id => client.delete(`/admin/banners/${id}`),
 }
 
@@ -96,11 +98,13 @@ export const affiliateApi = {
   destroy: id => client.delete('/admin/affiliate-products/'+id+'/delete'),
 }
 
-// CMS Pages
+// CMS Pages (Modules/Cms)
 export const cmsApi = {
-  list:    () => client.get('/admin/pages'),
+  list:    p => client.get('/admin/pages', { params: p }),
+  show:    id => client.get(`/admin/pages/${id}`),
   store:   d  => client.post('/admin/pages', d),
   update:  (id,d) => client.put(`/admin/pages/${id}`, d),
+  toggle:  id => client.post(`/admin/pages/${id}/toggle`),
   destroy: id => client.delete(`/admin/pages/${id}`),
 }
 

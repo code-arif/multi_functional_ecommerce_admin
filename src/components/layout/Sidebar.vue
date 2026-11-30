@@ -262,7 +262,7 @@ const navGroups = [
         name: 'Content', icon: DocumentTextIcon,
         items: [
             { name: 'CMS Pages', to: '/cms', icon: DocumentTextIcon },
-            // { name: 'Banners', to: '/banners', icon: PhotoIcon },
+            { name: 'Banners', to: '/banners', icon: PhotoIcon },
         ]
     },
     // {
