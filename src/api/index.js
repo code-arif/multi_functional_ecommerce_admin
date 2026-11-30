@@ -82,12 +82,13 @@ export const reviewApi = {
 
 // Banners (Modules/Cms)
 export const bannerApi = {
-  list:    p => client.get('/admin/banners', { params: p }),
-  show:    id => client.get(`/admin/banners/${id}`),
-  store:   d  => client.post('/admin/banners', d, { headers: { 'Content-Type': 'multipart/form-data' } }),
-  update:  (id,d) => client.post(`/admin/banners/${id}?_method=PUT`, d, { headers: { 'Content-Type': 'multipart/form-data' } }),
-  toggle:  id => client.post(`/admin/banners/${id}/toggle`),
-  destroy: id => client.delete(`/admin/banners/${id}`),
+  list:       p => client.get('/admin/banners', { params: p }),
+  show:       id => client.get(`/admin/banners/${id}`),
+  store:      d  => client.post('/admin/banners', d, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  update:     (id,d) => client.post(`/admin/banners/${id}?_method=PUT`, d, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  toggle:     id => client.post(`/admin/banners/${id}/toggle`),
+  bulkStatus: d  => client.post('/admin/banners/bulk-status', d),
+  destroy:    id => client.delete(`/admin/banners/${id}`),
 }
 
 // Affiliate
@@ -100,12 +101,13 @@ export const affiliateApi = {
 
 // CMS Pages (Modules/Cms)
 export const cmsApi = {
-  list:    p => client.get('/admin/pages', { params: p }),
-  show:    id => client.get(`/admin/pages/${id}`),
-  store:   d  => client.post('/admin/pages', d),
-  update:  (id,d) => client.put(`/admin/pages/${id}`, d),
-  toggle:  id => client.post(`/admin/pages/${id}/toggle`),
-  destroy: id => client.delete(`/admin/pages/${id}`),
+  list:       p => client.get('/admin/pages', { params: p }),
+  show:       id => client.get(`/admin/pages/${id}`),
+  store:      d  => client.post('/admin/pages', d),
+  update:     (id,d) => client.put(`/admin/pages/${id}`, d),
+  toggle:     id => client.post(`/admin/pages/${id}/toggle`),
+  bulkStatus: d  => client.post('/admin/pages/bulk-status', d),
+  destroy:    id => client.delete(`/admin/pages/${id}`),
 }
 
 // Settings
