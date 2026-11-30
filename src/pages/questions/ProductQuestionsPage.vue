@@ -175,75 +175,88 @@
       :items="questions"
       :columns="columns"
       :loading="loading"
-      searchable
       :pagination="pagination"
-      search-placeholder="Search question, answer, product, SKU, vendor or customer..."
       empty-icon="💬"
       empty-text="No product questions match the current filters"
-      @search="q => { search = q; load(1) }"
       @page="load"
     >
       <template #filters>
-        <SelectBox
-          v-model="ownerFilter"
-          :options="ownerOptions"
-          placeholder="All Owners"
-          size="md"
-          @change="onOwnerChange"
-        />
-        <SelectBox
-          v-model="vendorFilter"
-          :options="vendorSelectOptions"
-          placeholder="All Vendors"
-          size="md"
-          @change="load(1)"
-        />
-        <SelectBox
-          v-model="statusFilter"
-          :options="statusOptions"
-          placeholder="All Status"
-          size="md"
-          @change="load(1)"
-        />
-        <SelectBox
-          v-model="roleFilter"
-          :options="roleOptions"
-          placeholder="All Responders"
-          size="md"
-          @change="load(1)"
-        />
-        <SelectBox
-          v-model="sortBy"
-          :options="sortOptions"
-          size="md"
-          @change="load(1)"
-        />
-      </template>
+        <div class="w-full space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="relative shrink-0">
+              <MagnifyingGlassIcon class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                v-model="search"
+                @input="load(1)"
+                placeholder="Search question, answer, product, SKU, vendor or customer..."
+                class="input pl-9 py-2 w-52 text-sm"
+              />
+            </div>
+            <SelectBox
+              v-model="ownerFilter"
+              :options="ownerOptions"
+              placeholder="All Owners"
+              size="md"
+              @change="onOwnerChange"
+            />
+            <SelectBox
+              v-model="vendorFilter"
+              :options="vendorSelectOptions"
+              placeholder="All Vendors"
+              size="md"
+              class="w-40 shrink-0"
+              @change="load(1)"
+            />
+          </div>
 
-      <template #actions>
-        <button
-          v-if="hasActiveFilters"
-          @click="resetAllFilters"
-          class="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition-colors"
-        >
-          Reset Filters
-        </button>
-        <button
-          @click="exportCsv"
-          class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
-          title="Export CSV"
-        >
-          <Download class="w-4 h-4" />
-          Export
-        </button>
-        <button
-          @click="load(pagination?.current_page || 1)"
-          class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
-          title="Refresh"
-        >
-          <ArrowPathIcon class="w-4 h-4" />
-          Refresh
-        </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <SelectBox
+              v-model="statusFilter"
+              :options="statusOptions"
+              placeholder="All Status"
+              size="md"
+              @change="load(1)"
+            />
+            <SelectBox
+              v-model="roleFilter"
+              :options="roleOptions"
+              placeholder="All Responders"
+              size="md"
+              @change="load(1)"
+            />
+            <SelectBox
+              v-model="sortBy"
+              :options="sortOptions"
+              size="md"
+              @change="load(1)"
+            />
+            <div class="ml-auto flex shrink-0 items-center gap-2">
+              <button
+                v-if="hasActiveFilters"
+                @click="resetAllFilters"
+                class="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition-colors"
+              >
+                Reset Filters
+              </button>
+              <button
+                @click="exportCsv"
+                class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
+                title="Export CSV"
+              >
+                <Download class="w-4 h-4" />
+                Export
+              </button>
+              <button
+                @click="load(pagination?.current_page || 1)"
+                class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
+                title="Refresh"
+              >
+                <ArrowPathIcon class="w-4 h-4" />
+                Refresh
+              </button>
+            </div>
+          </div>
+        </div>
       </template>
 
       <template #default="{ item }">
@@ -267,7 +280,7 @@
                 {{ item.product?.sku || '—' }}
               </p>
               <span
-                class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                class="inline-block mt-1 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold"
                 :class="item.vendor ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'"
               >
                 {{ item.vendor?.shop_name || 'Platform Catalog' }}
@@ -299,7 +312,7 @@
             </p>
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
               <span
-                class="px-1.5 py-0.5 rounded font-semibold"
+                class="px-1.5 py-0.5 rounded-sm font-semibold"
                 :class="
                   item.answered_by_role === 'admin'
                     ? 'bg-indigo-100 text-indigo-700'
@@ -322,7 +335,7 @@
           </div>
           <div v-else class="space-y-1">
             <span
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold"
               :class="item.is_overdue_24h ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'"
             >
               <ClockIcon class="w-3 h-3" />
@@ -340,6 +353,7 @@
             <StatusBadge
               :value="item.status === 'answered' ? 'approved' : (item.status === 'hidden' ? 'inactive' : item.status)"
               :label="item.status"
+              class="!rounded-sm"
             />
             <span
               v-if="!item.is_public"
@@ -445,7 +459,7 @@
                   </span>
                   <span
                     v-if="answerModal.item?.status === 'pending' && answerModal.item?.waiting_seconds !== null"
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold"
                     :class="answerModal.item?.is_overdue_24h ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'"
                   >
                     <ClockIcon class="w-3 h-3" />
@@ -547,6 +561,7 @@ import {
   ExclamationTriangleIcon,
   ShoppingBagIcon,
   ArrowPathIcon,
+  MagnifyingGlassIcon,
   PencilSquareIcon,
   EyeIcon,
   EyeSlashIcon,

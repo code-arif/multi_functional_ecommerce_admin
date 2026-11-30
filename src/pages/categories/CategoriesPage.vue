@@ -33,15 +33,15 @@
         <td class="table-cell text-sm" style="color:var(--text-primary)">{{ item.products_count || 0 }}</td>
         <td class="table-cell text-sm" style="color:var(--text-primary)">{{ item.commission_rate || '0.00' }}%</td>
         <td class="table-cell">
-          <span class="badge" :class="item.is_featured ? 'badge-blue' : 'badge-gray'">
+          <span class="badge !rounded-sm" :class="item.is_featured ? 'badge-blue' : 'badge-gray'">
             {{ item.is_featured ? 'Featured' : 'No' }}
           </span>
         </td>
         <td class="table-cell">
-          <StatusBadge :value="item.status" />
+          <StatusBadge :value="item.status" class="!rounded-sm" />
         </td>
         <td class="table-cell">
-          <StatusBadge :value="item.is_active ? 'active' : 'inactive'" />
+          <StatusBadge :value="item.is_active ? 'active' : 'inactive'" class="!rounded-sm" />
         </td>
         <td class="table-cell text-right">
           <div class="flex items-center justify-end gap-1 whitespace-nowrap">

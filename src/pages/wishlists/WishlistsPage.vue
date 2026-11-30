@@ -176,7 +176,7 @@
         <!-- Vendor / Owner -->
         <td class="table-cell">
           <div v-if="item.vendor">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-sm whitespace-nowrap text-xs font-medium bg-indigo-50 text-indigo-700">
               {{ item.vendor.shop_name }}
             </span>
             <p class="text-[11px] mt-1" style="color:var(--text-muted)">
@@ -185,7 +185,7 @@
           </div>
           <span
             v-else
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700"
+            class="inline-flex items-center px-2 py-0.5 rounded-sm whitespace-nowrap text-xs font-medium bg-emerald-50 text-emerald-700"
           >
             Platform Catalog
           </span>
@@ -195,19 +195,19 @@
         <td class="table-cell">
           <span
             v-if="!item.product?.is_in_stock"
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700"
+            class="inline-flex items-center px-2 py-0.5 rounded-sm whitespace-nowrap text-xs font-medium bg-red-50 text-red-700"
           >
             Out of stock
           </span>
           <span
             v-else-if="item.product?.is_low_stock"
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700"
+            class="inline-flex items-center px-2 py-0.5 rounded-sm whitespace-nowrap text-xs font-medium bg-amber-50 text-amber-700"
           >
             Low ({{ item.product?.stock_quantity }})
           </span>
           <span
             v-else
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700"
+            class="inline-flex items-center px-2 py-0.5 rounded-sm whitespace-nowrap text-xs font-medium bg-emerald-50 text-emerald-700"
           >
             In stock ({{ item.product?.stock_quantity }})
           </span>
@@ -441,8 +441,8 @@ const breadcrumbItems = computed(() => [
 const columns = [
   { key: 'customer', label: 'Customer' },
   { key: 'product', label: 'Wishlisted Product' },
-  { key: 'vendor', label: 'Seller / Owner' },
-  { key: 'stock', label: 'Stock' },
+  { key: 'vendor', label: 'Seller / Owner', class: 'w-48' },
+  { key: 'stock', label: 'Stock', class: 'w-36' },
   { key: 'added_at', label: 'Wishlisted On' },
   { key: 'actions', label: 'Actions', align: 'right' },
 ]

@@ -148,14 +148,14 @@
               <span class="font-semibold text-xs truncate" style="color:var(--text-primary)">
                 {{ item.user.name }}
               </span>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
+              <span class="px-1.5 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
                 Customer
               </span>
             </div>
             <p class="text-[11px] text-gray-500 truncate">{{ item.user.email || item.user.phone || '—' }}</p>
           </div>
           <div v-else class="space-y-0.5">
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
+            <span class="px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-700 text-[10px] font-semibold">
               Guest Session
             </span>
             <p class="text-[11px] font-mono text-gray-500 truncate max-w-[180px]" :title="item.session_id">
@@ -199,7 +199,7 @@
 
             <span
               v-if="item.coupon_code"
-              class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold"
+              class="inline-block px-2 py-0.5 rounded-sm bg-indigo-50 text-indigo-700 text-[10px] font-semibold"
             >
               Coupon: {{ item.coupon_code }} (-৳{{ Number(item.discount_amount || 0).toLocaleString() }})
             </span>
@@ -219,7 +219,7 @@
         <!-- Activity / Abandonment -->
         <td class="table-cell align-top">
           <span
-            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold"
             :class="
               item.is_abandoned_24h
                 ? 'bg-rose-100 text-rose-700'
