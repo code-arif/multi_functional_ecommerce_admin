@@ -72,6 +72,38 @@ const routes = [
                 meta: { requiresAuth: true }
             },
 
+            // Shipping & Logistics
+            {
+                path: "shipping/shipments",
+                name: "shipping-shipments",
+                component: () => import("@/pages/shipping/ShipmentsPage.vue"),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: "shipping/pickups",
+                name: "shipping-pickups",
+                component: () => import("@/pages/shipping/PickupsPage.vue"),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: "shipping/couriers",
+                name: "shipping-couriers",
+                component: () => import("@/pages/shipping/CouriersPage.vue"),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: "shipping/zones",
+                name: "shipping-zones",
+                component: () => import("@/pages/shipping/ZonesPage.vue"),
+                meta: { requiresAuth: true }
+            },
+            {
+                path: "shipping/rates",
+                name: "shipping-rates",
+                component: () => import("@/pages/shipping/RatesPage.vue"),
+                meta: { requiresAuth: true }
+            },
+
             // Orders
             {
                 path: "orders",
@@ -416,11 +448,6 @@ const routes = [
                         path: "general",
                         name: "settings.general",
                         component: () => import("@/pages/settings/GeneralSettings.vue"),
-                    },
-                    {
-                        path: "shipping",
-                        name: "settings.shipping",
-                        component: () => import("@/pages/settings/ShippingSettings.vue"),
                     },
                     {
                         path: "seo",

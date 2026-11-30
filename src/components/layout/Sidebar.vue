@@ -164,6 +164,7 @@ import {
     LockOpenIcon,
     BellIcon,
     TruckIcon,
+    MapPinIcon,
     ShareIcon,
     SwatchIcon,
     MagnifyingGlassIcon,
@@ -215,6 +216,16 @@ const navGroups = [
             { name: 'Product Q&A Monitor', to: '/questions', icon: ChatBubbleLeftRightIcon },
             { name: 'Coupons', to: '/coupons', icon: TicketIcon },
             // { name: 'Affiliate', to: '/affiliate', icon: LinkIcon },
+        ]
+    },
+    {
+        name: 'Shipping & Logistics', icon: TruckIcon,
+        items: [
+            { name: 'Shipments Monitor', to: '/shipping/shipments', icon: TruckIcon },
+            { name: 'Pickup Requests', to: '/shipping/pickups', icon: ClipboardDocumentListIcon },
+            { name: 'Couriers', to: '/shipping/couriers', icon: BuildingStorefrontIcon },
+            { name: 'Shipping Zones', to: '/shipping/zones', icon: MapPinIcon },
+            { name: 'Shipping Rates', to: '/shipping/rates', icon: BanknotesIcon },
         ]
     },
     // {
@@ -292,7 +303,6 @@ const navGroups = [
         items: [
             { name: 'Activity Log', to: '/activity-log', icon: ClipboardDocumentListIcon },
             { name: 'General', to: '/settings/general', icon: Cog6ToothIcon },
-            { name: 'Shipping', to: '/settings/shipping', icon: TruckIcon },
             { name: 'SEO', to: '/settings/seo', icon: MagnifyingGlassIcon },
             { name: 'Social Media', to: '/settings/social', icon: ShareIcon },
             { name: 'Branding', to: '/settings/branding', icon: SwatchIcon },

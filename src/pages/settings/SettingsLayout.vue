@@ -32,7 +32,7 @@
 
 <script setup>
 import {
-    Store, Truck, Search, Share2, Palette, Mail,
+    Store, Search, Share2, Palette, Mail,
     Radio, Wrench, ShoppingCart, Bell,
     CreditCard, Shield, Globe, ChevronRight,
     Percent, Users, FileText
@@ -43,7 +43,6 @@ import { markRaw } from 'vue'
 
 const navItems = [
     { to: '/settings/general', label: 'General', icon: markRaw(Store) },
-    { to: '/settings/shipping', label: 'Shipping', icon: markRaw(Truck) },
     { to: '/settings/seo', label: 'SEO', icon: markRaw(Search) },
     { to: '/settings/social', label: 'Social Media', icon: markRaw(Share2) },
     { to: '/settings/branding', label: 'Branding', icon: markRaw(Palette) },

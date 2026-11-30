@@ -154,8 +154,10 @@ export const chatApi = {
 
 // Notifications & RBAC
 export { notificationApi } from './notification'
+export { vendorApi } from './vendor'
 export { wishlistApi } from './wishlist'
 export { cartApi } from './cart'
 export { questionApi } from './question'
+export { shippingApi } from './shipping'
 export { roleApi, adminStaffApi } from './role'
 export { permissionApi } from './permission'
