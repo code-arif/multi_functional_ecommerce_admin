@@ -1008,9 +1008,12 @@ onMounted(fetchGateways)
 
 .gateway-header-actions {
     display: flex;
+    flex-direction: row;
     align-items: center;
+    flex-wrap: nowrap;
     gap: 10px;
     flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .icon-btn.gateway-drag-handle {
@@ -1333,8 +1336,14 @@ onMounted(fetchGateways)
 .settings-panel__head-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+}
+
+.settings-panel__head-actions > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .gateway-delete-btn {
@@ -1418,10 +1427,24 @@ onMounted(fetchGateways)
 
 @media (max-width: 768px) {
     .settings-panel__head,
-    .gateway-header,
     .gateway-body__footer {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .settings-panel__head-actions {
+        gap: 8px;
+    }
+
+    .gateway-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .gateway-header-actions {
+        gap: 6px;
     }
 
     .gateway-kpis,
@@ -1433,6 +1456,13 @@ onMounted(fetchGateways)
     .col-span-2,
     .col-span-4 {
         grid-column: span 1 / span 1;
+    }
+}
+
+@media (max-width: 420px) {
+    .settings-panel__head-actions > button {
+        padding-right: 10px;
+        padding-left: 10px;
     }
 }
 </style>

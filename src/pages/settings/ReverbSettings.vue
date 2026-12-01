@@ -1,7 +1,7 @@
 <template>
     <SettingsCard :icon="Radio" title="Reverb / WebSocket Settings" description="Configure Laravel Reverb broadcasting"
         :saving="saving" @save="save">
-        <div class="field-group">
+        <div class="field-group reverb-fields">
             <div class="field col-span-2">
                 <div class="toggle-row">
                     <div class="toggle-info">
@@ -81,3 +81,130 @@ const keys = [
 ]
 const { form, saving, save } = useSettings(keys, 'Reverb')
 </script>
+
+<style scoped>
+.reverb-fields .input-group {
+    position: relative;
+}
+
+.reverb-fields .input-group .input {
+    padding-left: 36px;
+}
+
+.reverb-fields .input-group__prefix {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    z-index: 1;
+    color: var(--text-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.reverb-fields .input-group__suffix-btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.reverb-fields .input-group__suffix-btn:hover {
+    color: var(--color-primary);
+}
+
+.reverb-fields .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+}
+
+.reverb-fields .toggle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.reverb-fields .toggle-info__title {
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.reverb-fields .toggle-info__desc {
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+}
+
+.reverb-fields .toggle {
+    position: relative;
+    display: inline-flex;
+    width: 42px;
+    height: 24px;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.reverb-fields .toggle input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.reverb-fields .toggle__slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background-color 0.18s ease;
+}
+
+.reverb-fields .toggle__slider::before {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+    content: '';
+    transition: transform 0.18s ease;
+}
+
+.reverb-fields .toggle input:checked + .toggle__slider {
+    background: var(--color-primary);
+}
+
+.reverb-fields .toggle input:checked + .toggle__slider::before {
+    transform: translateX(18px);
+}
+
+.reverb-fields .toggle input:focus-visible + .toggle__slider {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+</style>

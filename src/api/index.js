@@ -64,10 +64,28 @@ export const brandApi = {
 
 // Orders
 export const orderApi = {
-  list:         p        => client.get('/admin/orders', { params: p }),
-  show:         id       => client.get(`/admin/orders/${id}`),
-  updateStatus: (id,d)   => client.patch(`/admin/orders/${id}/status`, d),
-  updateNote:   (id,d)   => client.patch(`/admin/orders/${id}/note`, d),
+  list:         p      => client.get('/admin/orders', { params: p }),
+  stats:        p      => client.get('/admin/orders/stats', { params: p }),
+  show:         id     => client.get(`/admin/orders/${id}`),
+  updateStatus: (id,d) => client.patch(`/admin/orders/${id}/status`, d),
+  bulkStatus:   d      => client.post('/admin/orders/bulk-status', d),
+  updateNote:   (id,d) => client.patch(`/admin/orders/${id}/note`, d),
+  dispatch:     (id,d) => client.post(`/admin/orders/${id}/dispatch`, d),
+  packingSlip:  id     => client.get(`/admin/orders/${id}/packing-slip`),
+}
+
+// Returns & COD Collections
+export const returnApi = {
+  list:      p      => client.get('/admin/returns', { params: p }),
+  show:      id     => client.get(`/admin/returns/${id}`),
+  arbitrate: (id,d) => client.patch(`/admin/returns/${id}/arbitrate`, d),
+  submitQc:  (id,d) => client.post(`/admin/returns/${id}/qc`, d),
+}
+
+export const codCollectionApi = {
+  list:   p      => client.get('/admin/finance/cod-collections', { params: p }),
+  remit:  (id,d) => client.post(`/admin/finance/cod-collections/${id}/remit`, d),
+  settle: id     => client.post(`/admin/finance/cod-collections/${id}/settle`),
 }
 
 // Coupons
@@ -171,6 +189,7 @@ export { wishlistApi } from './wishlist'
 export { cartApi } from './cart'
 export { questionApi } from './question'
 export { shippingApi } from './shipping'
+export { adminInventoryApi } from './inventory'
 export { paymentGatewayApi } from './payment'
 export { roleApi, adminStaffApi } from './role'
 export { permissionApi } from './permission'

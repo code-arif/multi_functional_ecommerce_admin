@@ -103,6 +103,12 @@ const routes = [
                 component: () => import("@/pages/shipping/RatesPage.vue"),
                 meta: { requiresAuth: true }
             },
+            {
+                path: "shipping/warehouses",
+                name: "shipping-warehouses",
+                component: () => import("@/pages/shipping/WarehousesPage.vue"),
+                meta: { requiresAuth: true }
+            },
 
             // Orders
             {
@@ -114,6 +120,11 @@ const routes = [
                 path: "orders/:id",
                 name: "orders-detail",
                 component: () => import("@/pages/orders/OrderDetailPage.vue"),
+            },
+            {
+                path: "returns",
+                name: "returns",
+                component: () => import("@/pages/orders/ReturnsPage.vue"),
             },
             {
                 path: "transactions",

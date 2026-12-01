@@ -3,7 +3,7 @@
         <!-- Site Status -->
         <SettingsCard :icon="Wrench" title="Maintenance Mode"
             description="Toggle site availability and run system commands" :no-footer="true">
-            <div class="toggle-row">
+            <div class="site-status-row">
                 <div class="toggle-info">
                     <span class="toggle-info__title">Site Status</span>
                     <span class="toggle-info__desc">
@@ -138,6 +138,45 @@ async function runCommand(cmd) {
     margin-top: 20px;
 }
 
+.site-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.site-status-row:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 30%, var(--border));
+}
+
+.site-status-row .toggle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.site-status-row .toggle-info__title {
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.site-status-row .toggle-info__desc {
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+}
+
+.site-status-row .btn-primary {
+    flex: 0 0 auto;
+}
+
 .badge {
     display: inline-block;
     padding: 2px 8px;
@@ -254,6 +293,15 @@ async function runCommand(cmd) {
 @media (max-width: 640px) {
     .commands-grid {
         grid-template-columns: 1fr;
+    }
+
+    .site-status-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .site-status-row .btn-primary {
+        max-width: 100%;
     }
 }
 </style>

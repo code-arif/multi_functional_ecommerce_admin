@@ -1,7 +1,7 @@
 <template>
     <SettingsCard :icon="Share2" title="Social Media" description="Link your social profiles" :saving="saving"
         @save="save">
-        <div class="field-group">
+        <div class="field-group social-fields">
             <div v-for="s in socials" :key="s.key" class="field">
                 <label class="label">{{ s.label }}</label>
                 <div class="input-group">
@@ -32,3 +32,27 @@ const socials = [
 const keys = socials.map(s => s.key)
 const { form, saving, save } = useSettings(keys, 'Social Media')
 </script>
+
+<style scoped>
+.social-fields .input-group {
+    position: relative;
+}
+
+.social-fields .input-group .input {
+    padding-left: 36px;
+}
+
+.social-fields .input-group__prefix {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    z-index: 1;
+    color: var(--text-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.social-fields .input-group:focus-within .input-group__prefix {
+    color: var(--color-primary);
+}
+</style>

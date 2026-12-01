@@ -177,6 +177,7 @@ import {
     RadioIcon,
     TrashIcon,
     HeartIcon,
+    ArrowPathIcon,
     DocumentTextIcon as InvoiceIcon
 } from '@heroicons/vue/24/outline'
 
@@ -225,6 +226,7 @@ const navGroups = [
         items: [
             { name: 'Shipments Monitor', to: '/shipping/shipments', icon: TruckIcon },
             { name: 'Pickup Requests', to: '/shipping/pickups', icon: ClipboardDocumentListIcon },
+            { name: 'Warehouses & Stock', to: '/shipping/warehouses', icon: BuildingStorefrontIcon },
             { name: 'Couriers', to: '/shipping/couriers', icon: BuildingStorefrontIcon },
             { name: 'Shipping Zones', to: '/shipping/zones', icon: MapPinIcon },
             { name: 'Shipping Rates', to: '/shipping/rates', icon: BanknotesIcon },
@@ -234,6 +236,7 @@ const navGroups = [
         name: 'Orders', icon: ClipboardDocumentListIcon,
         items: [
             { name: 'All Orders', to: '/orders', icon: ClipboardDocumentListIcon },
+            { name: 'Returns & COD Ledger', to: '/returns', icon: ArrowPathIcon },
             { name: 'Transactions', to: '/transactions', icon: BanknotesIcon },
         ]
     },

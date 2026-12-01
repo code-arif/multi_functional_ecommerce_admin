@@ -74,6 +74,7 @@
 
                 <template #filters>
                     <SelectBox v-model="statusFilter" :options="statusOptions" placeholder="All Status" size="md" @change="load(1)" />
+                    <SelectBox v-model="slaFilter" :options="slaOptions" placeholder="SLA Status" size="md" @change="load(1)" />
                 </template>
 
                 <template #empty-icon>
@@ -83,15 +84,27 @@
                 <template #default="{ item }">
                     <td class="table-cell w-10">
                         <input type="checkbox"
-                            :checked="selectedOrders.has(item.id)"
-                            @change="toggleSelect(item.id)"
+                            :checked="selectedOrders.has(item.uuid)"
+                            @change="toggleSelect(item.uuid)"
                             class="w-4 h-4 rounded cursor-pointer"
                             style="accent-color:var(--color-primary)"
                         />
                     </td>
                     <td class="table-cell">
-                        <p class="font-bold text-sm" style="color:var(--text-primary)">#{{ item.order_number }}</p>
-                        <p class="text-xs" style="color:var(--text-muted)">{{ formatDate(item.created_at) }}</p>
+                        <div class="flex items-center gap-1.5">
+                            <router-link :to="`/orders/${item.uuid}`" class="font-bold text-sm hover:underline" style="color:var(--text-primary)">
+                                #{{ item.order_number }}
+                            </router-link>
+                            <span v-if="item.sla?.is_sla_breached"
+                                class="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                                style="background-color: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger)">
+                                SLA
+                            </span>
+                        </div>
+                        <p class="text-xs" style="color:var(--text-muted)">
+                            {{ formatDate(item.created_at) }}
+                            <span v-if="item.warehouse?.code"> • {{ item.warehouse.code }}</span>
+                        </p>
                     </td>
 
                     <td class="table-cell">
@@ -103,11 +116,11 @@
                         </p>
                     </td>
 
-                    <td class="table-cell">
+                    <td class="table-cell whitespace-nowrap">
                         <StatusBadge :value="item.status" />
                     </td>
 
-                    <td class="table-cell">
+                    <td class="table-cell whitespace-nowrap">
                         <StatusBadge :value="item.payment_status" />
                     </td>
 
@@ -123,8 +136,9 @@
                     <td class="table-cell text-right">
                         <div class="flex items-center justify-end gap-1 whitespace-nowrap">
                             <Tooltip text="View">
-                                <router-link :to="`/orders/${item.id}`"
-                                    class="p-1.5 rounded-lg border border-gray-300 hover:border-gray-400 text-gray-500 hover:text-gray-700 transition-all">
+                                <router-link :to="`/orders/${item.uuid}`"
+                                    class="p-1.5 rounded-lg border transition-all"
+                                    style="border-color: var(--border); color: var(--text-secondary)">
                                     <Eye class="w-4 h-4" />
                                 </router-link>
                             </Tooltip>
@@ -167,6 +181,7 @@ const loading = ref(true)
 
 const search = ref('')
 const statusFilter = ref('')
+const slaFilter = ref('')
 const showFilters = ref(false)
 const dateFrom = ref('')
 const dateTo = ref('')
@@ -175,6 +190,11 @@ const breadcrumbItems = computed(() => [
   { label: 'Orders', icon: ClipboardDocumentListIcon }
 ])
 
+const slaOptions = [
+    { value: '', label: 'All SLA' },
+    { value: '1', label: 'SLA Breached' },
+]
+
 /* ─── Bulk Actions ─── */
 const selectedOrders = ref(new Set())
 const bulkStatus = ref('')
@@ -182,9 +202,13 @@ const bulkStatusOptions = [
     { value: '', label: 'Change status to...' },
     { value: 'pending', label: 'Pending' },
     { value: 'confirmed', label: 'Confirmed' },
-    { value: 'processing', label: 'Processing' },
+    { value: 'processing', label: 'Packing / Processing' },
+    { value: 'ready_to_ship', label: 'Ready to Ship' },
     { value: 'shipped', label: 'Shipped' },
+    { value: 'out_for_delivery', label: 'Out for Delivery' },
     { value: 'delivered', label: 'Delivered' },
+    { value: 'failed_delivery', label: 'Failed Delivery' },
+    { value: 'returned', label: 'Returned' },
     { value: 'cancelled', label: 'Cancelled' },
 ]
 
@@ -192,9 +216,13 @@ const statusOptions = [
     { value: '', label: 'All' },
     { value: 'pending', label: 'Pending' },
     { value: 'confirmed', label: 'Confirmed' },
-    { value: 'processing', label: 'Processing' },
+    { value: 'processing', label: 'Packing / Processing' },
+    { value: 'ready_to_ship', label: 'Ready to Ship' },
     { value: 'shipped', label: 'Shipped' },
+    { value: 'out_for_delivery', label: 'Out for Delivery' },
     { value: 'delivered', label: 'Delivered' },
+    { value: 'failed_delivery', label: 'Failed Delivery' },
+    { value: 'returned', label: 'Returned' },
     { value: 'cancelled', label: 'Cancelled' },
 ]
 
@@ -212,11 +240,11 @@ function clearSelection() {
 
 async function applyBulkStatus() {
     if (!bulkStatus.value || !selectedOrders.value.size) return
-    const ids = Array.from(selectedOrders.value)
+    const uuids = Array.from(selectedOrders.value)
     try {
-        // Apply status to all selected orders
-        await Promise.all(ids.map(id => orderApi.updateStatus(id, { status: bulkStatus.value })))
-        toast.success(`Updated ${ids.length} orders to "${bulkStatus.value}"`)
+        const res = await orderApi.bulkStatus({ order_uuids: uuids, status: bulkStatus.value })
+        const data = res.data?.data || {}
+        toast.success(`Updated ${data.updated_count || 0} order(s)${data.skipped_count ? ` (${data.skipped_count} skipped)` : ''}`)
         clearSelection()
         load(pagination.value?.current_page || 1)
     } catch {
@@ -278,8 +306,9 @@ async function load(page = 1) {
             page,
             search: search.value,
             status: statusFilter.value,
-            date_from: dateFrom.value || undefined,
-            date_to: dateTo.value || undefined,
+            sla_breached: slaFilter.value || undefined,
+            from: dateFrom.value || undefined,
+            to: dateTo.value || undefined,
             per_page: 20
         })
 
