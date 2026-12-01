@@ -31,7 +31,8 @@
         <!-- Search -->
         <div v-if="sidebarOpen" class="px-3 pt-3 pb-1 shrink-0">
             <div class="relative">
-                <MagnifyingGlassIcon class="sidebar-search-icon absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" />
+                <MagnifyingGlassIcon
+                    class="sidebar-search-icon absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" />
                 <input v-model="searchQuery" type="text" placeholder="Search pages..."
                     class="sidebar-search-input w-full rounded-lg pl-9 pr-8 py-2 text-sm focus:outline-none transition"
                     @keydown.escape="searchQuery = ''" />
@@ -117,7 +118,8 @@
         <!-- User -->
         <div class="sidebar-user-section p-3 shrink-0">
             <div class="flex items-center gap-3">
-                <div class="sidebar-user-avatar w-9 h-9 rounded-full flex items-center justify-center font-bold shrink-0 text-white">
+                <div
+                    class="sidebar-user-avatar w-9 h-9 rounded-full flex items-center justify-center font-bold shrink-0 text-white">
                     {{ auth.userName.charAt(0).toUpperCase() }}
                 </div>
 
@@ -201,13 +203,13 @@ const navGroups = [
             { name: 'KYC Documents Queue', to: '/vendors/documents', icon: IdentificationIcon },
             { name: 'Store Followers', to: '/vendors/followers', icon: UsersIcon },
             { name: 'Deleted Vendors', to: '/vendors/deleted', icon: TrashIcon },
-           // { name: 'Vendor Payouts', to: '/vendor-payouts', icon: BanknotesIcon },
+            // { name: 'Vendor Payouts', to: '/vendor-payouts', icon: BanknotesIcon },
         ]
     },
     {
         name: 'Catalog', icon: ShoppingBagIcon,
         items: [
-           
+
             { name: 'Categories', to: '/categories', icon: TagIcon },
             { name: 'Brands', to: '/brands', icon: StarIcon },
             { name: 'Products', to: '/products', icon: ShoppingBagIcon },
@@ -228,13 +230,13 @@ const navGroups = [
             { name: 'Shipping Rates', to: '/shipping/rates', icon: BanknotesIcon },
         ]
     },
-    // {
-    //     name: 'Orders', icon: ClipboardDocumentListIcon,
-    //     items: [
-    //         { name: 'All Orders', to: '/orders', icon: ClipboardDocumentListIcon },
-    //         { name: 'Transactions', to: '/transactions', icon: BanknotesIcon },
-    //     ]
-    // },
+    {
+        name: 'Orders', icon: ClipboardDocumentListIcon,
+        items: [
+            { name: 'All Orders', to: '/orders', icon: ClipboardDocumentListIcon },
+            { name: 'Transactions', to: '/transactions', icon: BanknotesIcon },
+        ]
+    },
     // {
     //     name: 'Invoices', icon: InvoiceIcon,
     //     items: [
@@ -440,13 +442,16 @@ function isActive(path) {
     border: 1px solid var(--sidebar-search-border);
     color: var(--sidebar-text);
 }
+
 .sidebar-search-input::placeholder {
     color: var(--sidebar-search-placeholder);
 }
+
 .sidebar-search-input:focus {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
+
 .sidebar-search-icon {
     color: var(--sidebar-text-muted);
 }
@@ -455,17 +460,21 @@ function isActive(path) {
 .sidebar-nav-item {
     color: var(--sidebar-text);
 }
+
 .sidebar-nav-item:hover {
     background-color: var(--sidebar-hover);
     color: var(--sidebar-text);
 }
+
 .sidebar-nav-active {
     background-color: var(--sidebar-active-bg) !important;
     color: var(--sidebar-active-text) !important;
 }
+
 .sidebar-nav-icon {
     color: var(--sidebar-text);
 }
+
 .sidebar-chevron {
     color: var(--sidebar-text-muted);
 }
@@ -493,6 +502,7 @@ function isActive(path) {
 .sidebar-btn-icon {
     color: var(--sidebar-text-muted);
 }
+
 .sidebar-btn-icon:hover {
     color: var(--sidebar-text);
     background-color: var(--sidebar-hover);
@@ -512,12 +522,15 @@ function isActive(path) {
 .sidebar-user-section {
     border-top: 1px solid var(--sidebar-border);
 }
+
 .sidebar-user-avatar {
     background-color: var(--sidebar-logo-bg);
 }
+
 .sidebar-user-name {
     color: var(--sidebar-text);
 }
+
 .sidebar-user-email {
     color: var(--sidebar-text-muted);
 }
@@ -555,26 +568,75 @@ function isActive(path) {
     animation: slideOutChild 0.15s ease both;
 }
 
-.router-link-item:nth-child(1) { animation-delay: 0ms; }
-.router-link-item:nth-child(2) { animation-delay: 20ms; }
-.router-link-item:nth-child(3) { animation-delay: 40ms; }
-.router-link-item:nth-child(4) { animation-delay: 60ms; }
-.router-link-item:nth-child(5) { animation-delay: 80ms; }
-.router-link-item:nth-child(6) { animation-delay: 100ms; }
-.router-link-item:nth-child(7) { animation-delay: 120ms; }
-.router-link-item:nth-child(8) { animation-delay: 140ms; }
-.router-link-item:nth-child(9) { animation-delay: 160ms; }
-.router-link-item:nth-child(10) { animation-delay: 180ms; }
-.router-link-item:nth-child(11) { animation-delay: 200ms; }
-.router-link-item:nth-child(12) { animation-delay: 220ms; }
+.router-link-item:nth-child(1) {
+    animation-delay: 0ms;
+}
+
+.router-link-item:nth-child(2) {
+    animation-delay: 20ms;
+}
+
+.router-link-item:nth-child(3) {
+    animation-delay: 40ms;
+}
+
+.router-link-item:nth-child(4) {
+    animation-delay: 60ms;
+}
+
+.router-link-item:nth-child(5) {
+    animation-delay: 80ms;
+}
+
+.router-link-item:nth-child(6) {
+    animation-delay: 100ms;
+}
+
+.router-link-item:nth-child(7) {
+    animation-delay: 120ms;
+}
+
+.router-link-item:nth-child(8) {
+    animation-delay: 140ms;
+}
+
+.router-link-item:nth-child(9) {
+    animation-delay: 160ms;
+}
+
+.router-link-item:nth-child(10) {
+    animation-delay: 180ms;
+}
+
+.router-link-item:nth-child(11) {
+    animation-delay: 200ms;
+}
+
+.router-link-item:nth-child(12) {
+    animation-delay: 220ms;
+}
 
 @keyframes slideInChild {
-    from { opacity: 0; transform: translateX(-12px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 @keyframes slideOutChild {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateX(-8px); }
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
 }
 </style>
