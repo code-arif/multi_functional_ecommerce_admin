@@ -14,7 +14,10 @@
             {{ summary.customer_carts }} customers • {{ summary.guest_carts }} guests
           </p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+        <div
+          class="w-10 h-10 rounded-xl flex items-center justify-center"
+          style="background-color:var(--color-primary-pale); color:var(--color-primary)"
+        >
           <ShoppingCartIcon class="w-5 h-5" />
         </div>
       </div>
@@ -47,6 +50,7 @@
             </p>
             <button
               v-if="Number(summary.abandoned_24h_count || 0) > 0"
+              type="button"
               @click="filterAbandoned24h"
               class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold hover:bg-amber-100"
             >
@@ -78,6 +82,48 @@
       </div>
     </div>
 
+    <!-- Bulk Recovery & Delete Action Bar -->
+    <div
+      v-if="selectedUuids.length > 0"
+      class="card px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      style="background-color:var(--color-primary-pale); border-color:color-mix(in srgb, var(--color-primary) 30%, transparent)"
+    >
+      <span class="text-xs font-semibold" style="color:var(--color-primary-dark, var(--color-primary))">
+        {{ selectedUuids.length }} {{ selectedUuids.length === 1 ? 'cart' : 'carts' }} selected
+        <span v-if="selectedCustomerUuids.length !== selectedUuids.length" class="font-normal opacity-80">
+          ({{ selectedCustomerUuids.length }} customer, {{ selectedUuids.length - selectedCustomerUuids.length }} guest)
+        </span>
+      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          :disabled="selectedCustomerUuids.length === 0"
+          @click="openBulkNotifyModal"
+          class="btn-primary text-xs px-3 py-1.5 inline-flex items-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+          :title="selectedCustomerUuids.length ? 'Send reminder to selected customer carts' : 'Select at least one registered customer cart to send reminders'"
+        >
+          <PaperAirplaneIcon class="w-3.5 h-3.5" />
+          Send Bulk Reminder ({{ selectedCustomerUuids.length }})
+        </button>
+        <button
+          type="button"
+          @click="bulkDeleteOpen = true"
+          class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+        >
+          <TrashIcon class="w-3.5 h-3.5" />
+          Delete Selected ({{ selectedUuids.length }})
+        </button>
+        <button
+          type="button"
+          @click="selectedUuids = []"
+          class="px-3 py-1.5 rounded-lg border bg-white text-xs font-medium transition-colors hover:bg-gray-50"
+          style="border-color:color-mix(in srgb, var(--color-primary) 35%, transparent); color:var(--color-primary-dark, var(--color-primary))"
+        >
+          Clear Selection
+        </button>
+      </div>
+    </div>
+
     <!-- Main Monitor Table -->
     <DataTable
       :items="carts"
@@ -92,6 +138,24 @@
       @page="load"
     >
       <template #filters>
+        <label
+          v-if="carts.length > 0"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs font-medium cursor-pointer select-none hover:bg-gray-50 transition-colors"
+          style="color:var(--text-secondary)"
+        >
+          <input
+            type="checkbox"
+            :checked="allCartsSelected"
+            :indeterminate.prop="partiallySelected"
+            @change="toggleSelectAll"
+            class="w-4 h-4 rounded cursor-pointer"
+            style="accent-color:var(--color-primary)"
+          />
+          <span>
+            {{ allCartsSelected ? 'Deselect All' : `Select All (${carts.length})` }}
+          </span>
+        </label>
+
         <SelectBox
           v-model="cartTypeFilter"
           :options="cartTypeOptions"
@@ -123,6 +187,7 @@
 
       <template #actions>
         <button
+          type="button"
           @click="exportCsv"
           class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
           title="Export CSV"
@@ -131,6 +196,7 @@
           Export
         </button>
         <button
+          type="button"
           @click="load(pagination?.current_page || 1)"
           class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5"
           title="Refresh"
@@ -143,24 +209,34 @@
       <template #default="{ item }">
         <!-- Customer / Guest Session -->
         <td class="table-cell align-top">
-          <div v-if="item.user" class="space-y-0.5">
-            <div class="flex items-center gap-1.5">
-              <span class="font-semibold text-xs truncate" style="color:var(--text-primary)">
-                {{ item.user.name }}
-              </span>
-              <span class="px-1.5 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
-                Customer
-              </span>
+          <div class="flex items-start gap-2.5">
+            <input
+              type="checkbox"
+              :value="item.uuid"
+              v-model="selectedUuids"
+              title="Select cart for bulk reminder or deletion"
+              class="mt-0.5 w-4 h-4 rounded shrink-0 cursor-pointer"
+              style="accent-color:var(--color-primary)"
+            />
+            <div v-if="item.user" class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-xs truncate" style="color:var(--text-primary)">
+                  {{ item.user.name }}
+                </span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
+                  Customer
+                </span>
+              </div>
+              <p class="text-[11px] text-gray-500 truncate">{{ item.user.email || item.user.phone || '—' }}</p>
             </div>
-            <p class="text-[11px] text-gray-500 truncate">{{ item.user.email || item.user.phone || '—' }}</p>
-          </div>
-          <div v-else class="space-y-0.5">
-            <span class="px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-700 text-[10px] font-semibold">
-              Guest Session
-            </span>
-            <p class="text-[11px] font-mono text-gray-500 truncate max-w-[180px]" :title="item.session_id">
-              {{ item.session_id }}
-            </p>
+            <div v-else class="space-y-0.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                Guest Session
+              </span>
+              <p class="text-[11px] font-mono text-gray-500 truncate max-w-[160px]" :title="item.session_id">
+                {{ item.session_id }}
+              </p>
+            </div>
           </div>
         </td>
 
@@ -193,13 +269,13 @@
               </span>
             </div>
 
-            <p v-if="(item.items || []).length > 3" class="text-[11px] font-medium text-blue-600">
+            <p v-if="(item.items || []).length > 3" class="text-[11px] font-medium" style="color:var(--color-primary)">
               +{{ item.items.length - 3 }} more items ({{ item.item_count }} total units)
             </p>
 
             <span
               v-if="item.coupon_code"
-              class="inline-block px-2 py-0.5 rounded-sm bg-indigo-50 text-indigo-700 text-[10px] font-semibold"
+              class="inline-block px-2 py-0.5 rounded-sm bg-amber-50 text-amber-800 text-[10px] font-semibold"
             >
               Coupon: {{ item.coupon_code }} (-৳{{ Number(item.discount_amount || 0).toLocaleString() }})
             </span>
@@ -217,38 +293,42 @@
         </td>
 
         <!-- Activity / Abandonment -->
-        <td class="table-cell align-top">
-          <span
-            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold"
-            :class="
-              item.is_abandoned_24h
-                ? 'bg-rose-100 text-rose-700'
-                : item.is_abandoned_1h
-                  ? 'bg-amber-100 text-amber-800'
-                  : 'bg-emerald-100 text-emerald-700'
-            "
-          >
-            {{
-              item.is_abandoned_24h
-                ? 'Abandoned >24h'
-                : item.is_abandoned_1h
-                  ? 'Idle >1h'
-                  : 'Active'
-            }}
-          </span>
-          <p class="text-[11px] text-gray-500 mt-1">
-            {{ formatDateTime(item.last_activity_at) }}
-          </p>
+        <td class="table-cell align-top whitespace-nowrap">
+          <div class="inline-flex items-center gap-2 whitespace-nowrap">
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold whitespace-nowrap shrink-0"
+              :class="
+                item.is_abandoned_24h
+                  ? 'bg-rose-100 text-rose-700'
+                  : item.is_abandoned_1h
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-emerald-100 text-emerald-700'
+              "
+            >
+              {{
+                item.is_abandoned_24h
+                  ? 'Abandoned >24h'
+                  : item.is_abandoned_1h
+                    ? 'Idle >1h'
+                    : 'Active'
+              }}
+            </span>
+            <span class="text-[11px] text-gray-500 whitespace-nowrap">
+              {{ formatDateTime(item.last_activity_at) }}
+            </span>
+          </div>
         </td>
 
         <!-- Actions -->
         <td class="table-cell align-top text-right">
           <div class="inline-flex items-center justify-end gap-1.5">
-            <Tooltip :text="item.user ? 'Send Cart Recovery Reminder' : 'Guest session has no email/account'">
+            <Tooltip :text="item.user ? 'Send In-App & Email Reminder' : 'Guest session has no email/account'">
               <button
+                type="button"
                 @click="openNotifyModal(item)"
                 :disabled="!item.user"
-                class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition-colors inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+                style="background-color:var(--color-primary-pale); border-color:color-mix(in srgb, var(--color-primary) 30%, transparent); color:var(--color-primary)"
               >
                 <PaperAirplaneIcon class="w-3.5 h-3.5" />
                 Remind
@@ -257,6 +337,7 @@
 
             <Tooltip text="Purge Cart">
               <button
+                type="button"
                 @click="deleteTarget = item"
                 class="p-1.5 rounded-lg border border-gray-300 hover:border-red-400 text-red-500 hover:bg-red-50 transition-colors"
               >
@@ -268,10 +349,10 @@
       </template>
     </DataTable>
 
-    <!-- Cart Recovery Notification Modal -->
+    <!-- Single / Bulk Cart Recovery Notification Modal -->
     <Teleport to="body">
-      <div v-if="notifyTarget" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm" @click="notifyTarget = null" />
+      <div v-if="isNotifyModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm" @click="closeNotifyModal" />
 
         <div
           class="relative w-full max-w-lg bg-white rounded-2xl border border-slate-200 overflow-hidden"
@@ -279,18 +360,29 @@
         >
           <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Send Cart Recovery Reminder</h3>
+              <h3 class="text-base font-bold text-slate-900">
+                {{ isBulkMode ? 'Send Bulk Cart Recovery Reminder' : 'Send Cart Recovery Reminder' }}
+              </h3>
               <p class="text-xs text-slate-500 mt-0.5">
-                To {{ notifyTarget.user?.name }} ({{ notifyTarget.user?.email }})
+                <template v-if="isBulkMode">
+                  Sending to {{ selectedCustomerUuids.length }} selected customer {{ selectedCustomerUuids.length === 1 ? 'cart' : 'carts' }}
+                </template>
+                <template v-else>
+                  To {{ notifyTarget.user?.name }} ({{ notifyTarget.user?.email }})
+                </template>
               </p>
             </div>
-            <button @click="notifyTarget = null" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+            <button
+              type="button"
+              @click="closeNotifyModal"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
               <XMarkIcon class="w-5 h-5" />
             </button>
           </div>
 
           <form @submit.prevent="submitNotification" class="p-6 space-y-4 bg-white">
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between text-xs">
+            <div v-if="!isBulkMode" class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between text-xs">
               <span class="font-medium text-slate-700">
                 {{ notifyTarget.item_count }} items waiting in cart
               </span>
@@ -298,21 +390,36 @@
                 ৳{{ Number(notifyTarget.total || 0).toLocaleString() }}
               </span>
             </div>
+            <div v-else class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 space-y-1">
+              <p class="font-semibold text-slate-800">
+                Personalized placeholders supported:
+              </p>
+              <p>
+                Use <code class="px-1 py-0.5 rounded bg-white border border-slate-200">{name}</code>,
+                <code class="px-1 py-0.5 rounded bg-white border border-slate-200">{count}</code>, and
+                <code class="px-1 py-0.5 rounded bg-white border border-slate-200">{total}</code>
+                to customize each customer's message automatically.
+              </p>
+            </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Channel</label>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Delivery Channel</label>
               <div class="grid grid-cols-3 gap-2">
                 <button
                   v-for="ch in channelOptions"
                   :key="ch.value"
                   type="button"
                   @click="notifyForm.channel = ch.value"
-                  :class="[
-                    'py-2 px-3 rounded-xl border text-xs font-semibold transition-all text-center',
+                  class="py-2 px-3 rounded-xl border text-xs font-semibold transition-all text-center"
+                  :style="
                     notifyForm.channel === ch.value
-                      ? 'border-blue-600 bg-blue-50 text-blue-700'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  ]"
+                      ? {
+                          borderColor: 'var(--color-primary)',
+                          backgroundColor: 'var(--color-primary-pale)',
+                          color: 'var(--color-primary)',
+                        }
+                      : { borderColor: '#e2e8f0', color: '#475569' }
+                  "
                 >
                   {{ ch.label }}
                 </button>
@@ -326,7 +433,7 @@
                 type="text"
                 required
                 maxlength="160"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                class="input"
               />
             </div>
 
@@ -337,14 +444,14 @@
                 rows="4"
                 required
                 maxlength="2000"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                class="input"
               ></textarea>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
-                @click="notifyTarget = null"
+                @click="closeNotifyModal"
                 class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Cancel
@@ -352,9 +459,9 @@
               <button
                 type="submit"
                 :disabled="sending"
-                class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50"
+                class="btn-primary text-xs px-5 py-2"
               >
-                {{ sending ? 'Sending...' : 'Send Reminder' }}
+                {{ sending ? 'Sending...' : (isBulkMode ? `Send to ${selectedCustomerUuids.length} Customer(s)` : 'Send Reminder') }}
               </button>
             </div>
           </form>
@@ -362,14 +469,18 @@
       </div>
     </Teleport>
 
-    <!-- Delete Confirmation -->
+    <!-- Single / Bulk Delete Confirmation -->
     <ConfirmModal
-      :show="!!deleteTarget"
-      title="Purge Cart"
-      :message="`Delete this cart (${deleteTarget?.item_count || 0} items, ৳${Number(deleteTarget?.total || 0).toLocaleString()})?`"
+      :show="!!deleteTarget || bulkDeleteOpen"
+      :title="bulkDeleteOpen ? 'Purge Selected Carts' : 'Purge Cart'"
+      :message="
+        bulkDeleteOpen
+          ? `Permanently delete ${selectedUuids.length} selected cart(s) and all their items?`
+          : `Delete this cart (${deleteTarget?.item_count || 0} items, ৳${Number(deleteTarget?.total || 0).toLocaleString()})?`
+      "
       :loading="deleting"
       @confirm="doDelete"
-      @cancel="deleteTarget = null"
+      @cancel="closeDeleteModal"
     />
   </div>
 </template>
@@ -411,9 +522,12 @@ const abandonmentFilter = ref('all')
 const vendorFilter = ref('')
 const sortBy = ref('latest_activity')
 
+const selectedUuids = ref([])
 const notifyTarget = ref(null)
+const isBulkMode = ref(false)
 const sending = ref(false)
 const deleteTarget = ref(null)
+const bulkDeleteOpen = ref(false)
 const deleting = ref(false)
 
 const notifyForm = reactive({
@@ -421,6 +535,31 @@ const notifyForm = reactive({
   title: '',
   message: '',
 })
+
+const isNotifyModalOpen = computed(() => isBulkMode.value || !!notifyTarget.value)
+
+const selectedCustomerUuids = computed(() => {
+  const customerUuidSet = new Set(carts.value.filter(c => !!c.user).map(c => c.uuid))
+  return selectedUuids.value.filter(u => customerUuidSet.has(u))
+})
+
+const allCartsSelected = computed(() =>
+  carts.value.length > 0 &&
+  carts.value.every(c => selectedUuids.value.includes(c.uuid))
+)
+
+const partiallySelected = computed(() => {
+  const count = carts.value.filter(c => selectedUuids.value.includes(c.uuid)).length
+  return count > 0 && count < carts.value.length
+})
+
+function toggleSelectAll() {
+  if (allCartsSelected.value) {
+    selectedUuids.value = []
+  } else {
+    selectedUuids.value = carts.value.map(c => c.uuid)
+  }
+}
 
 const summary = ref({
   active_carts: 0,
@@ -462,16 +601,16 @@ const sortOptions = [
 ]
 
 const channelOptions = [
+  { value: 'both', label: 'In-App & Email' },
   { value: 'in_app', label: 'In-App Only' },
   { value: 'email', label: 'Email Only' },
-  { value: 'both', label: 'Both' },
 ]
 
 const columns = [
-  { key: 'user', label: 'Customer / Session', class: 'w-56' },
+  { key: 'user', label: 'Customer / Session', class: 'w-60' },
   { key: 'items', label: 'Cart Items & Vendors' },
   { key: 'total', label: 'Cart Value', class: 'w-32' },
-  { key: 'activity', label: 'Status & Activity', class: 'w-44' },
+  { key: 'activity', label: 'Status & Activity', class: 'whitespace-nowrap' },
   { key: 'actions', label: 'Actions', class: 'w-40 text-right' },
 ]
 
@@ -504,6 +643,9 @@ async function load(page = 1) {
     if (data.summary) summary.value = data.summary
     if (data.vendors) vendors.value = data.vendors
     pagination.value = data.meta || null
+
+    const visibleUuids = new Set(carts.value.map(c => c.uuid))
+    selectedUuids.value = selectedUuids.value.filter(u => visibleUuids.has(u))
   } catch (err) {
     toast.error(err?.response?.data?.message || 'Failed to load shopping carts')
   } finally {
@@ -518,23 +660,49 @@ function filterAbandoned24h() {
 
 function openNotifyModal(item) {
   if (!item.user) return
+  isBulkMode.value = false
   notifyTarget.value = item
   notifyForm.channel = 'both'
   notifyForm.title = 'You left items in your Z-SHOP cart'
   notifyForm.message = `Hi ${item.user.name}, ${item.item_count} item(s) worth ৳${Number(item.total || 0).toLocaleString()} are waiting in your cart. Complete your checkout before stock runs out!`
 }
 
+function openBulkNotifyModal() {
+  if (!selectedCustomerUuids.value.length) return
+  notifyTarget.value = null
+  isBulkMode.value = true
+  notifyForm.channel = 'both'
+  notifyForm.title = 'You left items in your Z-SHOP cart'
+  notifyForm.message = 'Hi {name}, {count} item(s) worth ৳{total} are waiting in your cart. Complete your checkout before stock runs out!'
+}
+
+function closeNotifyModal() {
+  notifyTarget.value = null
+  isBulkMode.value = false
+}
+
 async function submitNotification() {
-  if (!notifyTarget.value) return
   sending.value = true
   try {
-    await cartApi.notifyCustomer(notifyTarget.value.uuid, {
-      channel: notifyForm.channel,
-      title: notifyForm.title,
-      message: notifyForm.message,
-    })
-    toast.success('Cart recovery notification dispatched')
-    notifyTarget.value = null
+    if (isBulkMode.value) {
+      const { data } = await cartApi.bulkNotify({
+        cart_uuids: selectedCustomerUuids.value,
+        channel: notifyForm.channel,
+        title: notifyForm.title,
+        message: notifyForm.message,
+      })
+      toast.success(data?.message || `Bulk reminder sent to ${data?.data?.sent_count || selectedCustomerUuids.value.length} customer(s)`)
+      selectedUuids.value = []
+      closeNotifyModal()
+    } else if (notifyTarget.value) {
+      await cartApi.notifyCustomer(notifyTarget.value.uuid, {
+        channel: notifyForm.channel,
+        title: notifyForm.title,
+        message: notifyForm.message,
+      })
+      toast.success('Cart recovery notification dispatched (in-app & email)')
+      closeNotifyModal()
+    }
   } catch (err) {
     toast.error(err?.response?.data?.message || 'Failed to dispatch notification')
   } finally {
@@ -542,16 +710,27 @@ async function submitNotification() {
   }
 }
 
+function closeDeleteModal() {
+  deleteTarget.value = null
+  bulkDeleteOpen.value = false
+}
+
 async function doDelete() {
-  if (!deleteTarget.value) return
+  if (!deleteTarget.value && !bulkDeleteOpen.value) return
   deleting.value = true
   try {
-    await cartApi.destroy(deleteTarget.value.uuid)
-    toast.success('Cart purged successfully')
-    deleteTarget.value = null
+    if (bulkDeleteOpen.value) {
+      const { data } = await cartApi.bulkDestroy({ cart_uuids: selectedUuids.value })
+      toast.success(data?.message || `${selectedUuids.value.length} cart(s) deleted successfully`)
+      selectedUuids.value = []
+    } else if (deleteTarget.value) {
+      await cartApi.destroy(deleteTarget.value.uuid)
+      toast.success('Cart purged successfully')
+    }
+    closeDeleteModal()
     await load(pagination.value?.current_page || 1)
   } catch (err) {
-    toast.error(err?.response?.data?.message || 'Failed to purge cart')
+    toast.error(err?.response?.data?.message || 'Failed to purge cart(s)')
   } finally {
     deleting.value = false
   }
