@@ -12,8 +12,14 @@ client.interceptors.request.use(cfg => {
 })
 
 client.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('admin_token'); window.location.href = '/login' }
-  if (err.response?.status === 403)  useToast().error('Access denied.')
+  const isLoginReq = err.config?.url?.includes('/auth/admin/login')
+  if (err.response?.status === 401 && !isLoginReq) {
+    localStorage.removeItem('admin_token')
+    if (window.location.pathname !== '/login') {
+      window.location.href = '/login'
+    }
+  }
+  if (err.response?.status === 403 && !isLoginReq)  useToast().error(err.response?.data?.message || 'Access denied.')
   if (err.response?.status === 500)  useToast().error('Server error. Please try again.')
   return Promise.reject(err)
 })

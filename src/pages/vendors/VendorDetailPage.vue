@@ -131,6 +131,12 @@
                                         {{ vendor.shop_name || vendor.name }}
                                     </h2>
                                     <StatusBadge :value="vendor.status" />
+                                    <span
+                                        v-if="vendor.profile?.is_featured"
+                                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1"
+                                    >
+                                        <StarIcon class="w-3 h-3" /> Featured
+                                    </span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-3 mt-1.5 text-xs" :style="{ color: 'var(--text-muted)' }">
                                     <span v-if="vendor.slug" class="font-mono text-gray-500 font-medium">@{{ vendor.slug }}</span>
@@ -139,6 +145,7 @@
                                     <span>•</span>
                                     <span>Registered: {{ formatDate(vendor.created_at) }}</span>
                                     <span v-if="vendor.approved_at">• Approved: {{ formatDate(vendor.approved_at) }}</span>
+                                    <span v-if="vendor.updated_at">• Updated: {{ formatDate(vendor.updated_at) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -220,13 +227,23 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Left Column (1/3): Shop & Legal Identity -->
                 <div class="space-y-6">
-                    <!-- Owner & Representative Info -->
+                    <!-- Owner & Account Info -->
                     <div class="card p-5">
-                        <h3 class="font-bold text-sm mb-4 flex items-center gap-2 pb-2 border-b"
-                            :style="{ color: 'var(--text-primary)', borderColor: 'var(--border-light)' }">
-                            <UserIcon class="w-4 h-4 text-emerald-600" />
-                            Owner & Representative
-                        </h3>
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-4 border-b"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <h3 class="font-bold text-sm flex items-center gap-2" :style="{ color: 'var(--text-primary)' }">
+                                <UserIcon class="w-4 h-4 text-emerald-600" />
+                                Owner & User Account
+                            </h3>
+                            <router-link
+                                v-if="vendor.user?.uuid || vendor.user_id"
+                                :to="`/users/${vendor.user?.uuid || vendor.user_id}`"
+                                class="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1"
+                            >
+                                View User <ArrowTopRightOnSquareIcon class="w-3 h-3" />
+                            </router-link>
+                        </div>
+
                         <div class="space-y-3.5 text-xs">
                             <div class="flex items-start gap-3">
                                 <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
@@ -234,7 +251,10 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="font-bold text-sm text-gray-800">{{ vendor.user?.name || vendor.name || '—' }}</p>
-                                    <p class="text-[11px] text-gray-400">Account Holder / Representative</p>
+                                    <p class="text-[11px] text-gray-400">
+                                        Account Holder
+                                        <span v-if="vendor.user_id" class="font-mono text-gray-500"> • ID #{{ vendor.user_id }}</span>
+                                    </p>
                                 </div>
                             </div>
 
@@ -243,10 +263,11 @@
                                     <EnvelopeIcon class="w-4 h-4 text-gray-500" />
                                 </div>
                                 <div class="min-w-0">
-                                    <a :href="`mailto:${vendor.email || vendor.user?.email}`" class="font-semibold text-emerald-700 hover:underline block truncate">
-                                        {{ vendor.email || vendor.user?.email || '—' }}
+                                    <a v-if="vendor.user?.email" :href="`mailto:${vendor.user.email}`" class="font-semibold text-emerald-700 hover:underline block truncate">
+                                        {{ vendor.user.email }}
                                     </a>
-                                    <p class="text-[11px] text-gray-400">Official Shop Email</p>
+                                    <span v-else class="font-semibold text-gray-500">—</span>
+                                    <p class="text-[11px] text-gray-400">User Login Email</p>
                                 </div>
                             </div>
 
@@ -255,10 +276,30 @@
                                     <PhoneIcon class="w-4 h-4 text-gray-500" />
                                 </div>
                                 <div class="min-w-0">
-                                    <a :href="`tel:${vendor.phone || vendor.user?.phone}`" class="font-semibold text-gray-800 hover:underline block">
-                                        {{ vendor.phone || vendor.user?.phone || '—' }}
+                                    <a v-if="vendor.user?.phone" :href="`tel:${vendor.user.phone}`" class="font-semibold text-gray-800 hover:underline block">
+                                        {{ vendor.user.phone }}
                                     </a>
-                                    <p class="text-[11px] text-gray-400">Contact Number</p>
+                                    <span v-else class="font-semibold text-gray-500">—</span>
+                                    <p class="text-[11px] text-gray-400">User Account Phone</p>
+                                </div>
+                            </div>
+
+                            <!-- Official Shop Contact -->
+                            <div class="pt-3 border-t border-gray-100 space-y-2.5">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Official Shop Contact</p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-gray-500">Shop Email:</span>
+                                    <a v-if="vendor.email" :href="`mailto:${vendor.email}`" class="font-semibold text-emerald-700 hover:underline truncate max-w-[190px]">
+                                        {{ vendor.email }}
+                                    </a>
+                                    <span v-else class="text-gray-500">—</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-gray-500">Shop Phone:</span>
+                                    <a v-if="vendor.phone" :href="`tel:${vendor.phone}`" class="font-semibold text-gray-800 hover:underline">
+                                        {{ vendor.phone }}
+                                    </a>
+                                    <span v-else class="text-gray-500">—</span>
                                 </div>
                             </div>
                         </div>
@@ -288,6 +329,15 @@
                                 <span class="text-gray-500 font-medium">NID / Tax ID:</span>
                                 <span class="font-mono font-bold text-gray-800 text-right">
                                     {{ vendor.profile?.tax_id || '—' }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-start py-1 border-t border-gray-100">
+                                <span class="text-gray-500 font-medium">Store Placement:</span>
+                                <span class="font-bold text-gray-800 text-right">
+                                    {{ vendor.profile?.is_featured ? 'Featured' : 'Standard' }}
+                                    <span v-if="vendor.profile?.sort_order !== undefined && vendor.profile?.sort_order !== null" class="text-gray-500 font-normal">
+                                        (Order #{{ vendor.profile.sort_order }})
+                                    </span>
                                 </span>
                             </div>
                             <div v-if="vendor.profile?.website" class="flex justify-between items-start py-1 border-t border-gray-100">
@@ -360,6 +410,27 @@
                         <p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line bg-gray-50 p-3 rounded-lg border border-gray-100">
                             {{ vendor.description }}
                         </p>
+                    </div>
+
+                    <!-- Store Policies -->
+                    <div v-if="vendor.profile?.return_policy || vendor.profile?.shipping_policy" class="card p-5 space-y-3">
+                        <h3 class="font-bold text-sm pb-2 border-b flex items-center gap-2"
+                            :style="{ color: 'var(--text-primary)', borderColor: 'var(--border-light)' }">
+                            <CheckCircleIcon class="w-4 h-4 text-emerald-600" />
+                            Store Shipping & Return Policies
+                        </h3>
+                        <div v-if="vendor.profile?.shipping_policy" class="text-xs">
+                            <p class="text-[11px] font-semibold text-gray-500 mb-1">Shipping Policy</p>
+                            <p class="text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-100 leading-relaxed">
+                                {{ vendor.profile.shipping_policy }}
+                            </p>
+                        </div>
+                        <div v-if="vendor.profile?.return_policy" class="text-xs">
+                            <p class="text-[11px] font-semibold text-gray-500 mb-1">Return Policy</p>
+                            <p class="text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-100 leading-relaxed">
+                                {{ vendor.profile.return_policy }}
+                            </p>
+                        </div>
                     </div>
                 </div>
 
@@ -485,9 +556,14 @@
                                         <p class="text-xs text-gray-500 mt-0.5">
                                             Document Ref / Number: <strong class="font-mono text-gray-700">{{ doc.document_number || 'N/A' }}</strong>
                                         </p>
-                                        <p v-if="doc.verified_at" class="text-[11px] text-emerald-600 mt-0.5 font-medium">
-                                            Verified on {{ formatDate(doc.verified_at) }}
-                                        </p>
+                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5 text-[11px]">
+                                            <span v-if="doc.verified_at" class="text-emerald-600 font-medium">
+                                                Verified on {{ formatDate(doc.verified_at) }}
+                                            </span>
+                                            <span v-if="doc.expiry_date" class="text-gray-500">
+                                                Expires: <strong class="text-gray-700">{{ formatDate(doc.expiry_date) }}</strong>
+                                            </span>
+                                        </div>
                                         <p v-if="doc.rejection_reason" class="text-[11px] text-rose-600 mt-0.5 font-medium">
                                             Rejected: {{ doc.rejection_reason }}
                                         </p>
@@ -636,6 +712,14 @@
                                         <template v-if="p.sku">
                                             <span>•</span>
                                             <span>SKU: {{ p.sku }}</span>
+                                        </template>
+                                        <template v-if="p.category_name">
+                                            <span>•</span>
+                                            <span>{{ p.category_name }}</span>
+                                        </template>
+                                        <template v-if="p.brand_name">
+                                            <span>•</span>
+                                            <span>{{ p.brand_name }}</span>
                                         </template>
                                     </div>
                                 </div>
@@ -846,6 +930,52 @@
                                     <ChevronRightIcon class="w-3.5 h-3.5" />
                                 </button>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Store Staff Members -->
+                    <div class="card p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b gap-2"
+                            :style="{ borderColor: 'var(--border-light)' }">
+                            <div>
+                                <h3 class="font-bold text-base flex items-center gap-2" :style="{ color: 'var(--text-primary)' }">
+                                    <UsersIcon class="w-5 h-5 text-emerald-600" />
+                                    Store Staff Members
+                                </h3>
+                                <p class="text-xs text-gray-500 mt-0.5">
+                                    Authorized team members managing orders, inventory, and storefront operations.
+                                </p>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 self-start sm:self-auto">
+                                {{ vendor.staff?.length || 0 }} Member(s)
+                            </span>
+                        </div>
+
+                        <div v-if="vendor.staff && vendor.staff.length > 0" class="divide-y divide-gray-100 mt-3">
+                            <div v-for="member in vendor.staff" :key="member.uuid || member.id"
+                                class="py-3 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                        {{ (member.user?.name || member.name || 'S').slice(0, 2).toUpperCase() }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-gray-900 truncate">{{ member.user?.name || member.name || 'Staff Member' }}</p>
+                                        <p class="text-xs text-gray-500 truncate">{{ member.user?.email || member.email || member.user?.phone || '—' }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span v-if="member.role" class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-medium capitalize">
+                                        {{ member.role }}
+                                    </span>
+                                    <StatusBadge v-if="member.status" :value="member.status" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div v-else class="p-6 text-center text-sm rounded-xl border border-dashed border-gray-300 mt-4 bg-gray-50">
+                            <UsersIcon class="w-7 h-7 mx-auto mb-1.5 text-gray-400" />
+                            <p class="font-semibold text-gray-700">No Staff Members Assigned</p>
+                            <p class="text-xs text-gray-500 mt-0.5">This vendor store currently operates with the owner account only.</p>
                         </div>
                     </div>
                 </div>
