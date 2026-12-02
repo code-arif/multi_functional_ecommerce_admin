@@ -33,6 +33,12 @@ const routes = [
                 component: () => import("@/pages/products/ProductsPage.vue"),
             },
             {
+                // Must stay above products/:uuid so "moderation" is not read as a product id
+                path: "products/moderation",
+                name: "products-moderation",
+                component: () => import("@/pages/products/ProductModerationPage.vue"),
+            },
+            {
                 path: "products/create",
                 name: "products-create",
                 component: () => import("@/pages/products/ProductFormPage.vue"),

@@ -29,6 +29,10 @@
         <button @click="load()" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5" title="Refresh">
           <ArrowPathIcon class="w-4 h-4" />
         </button>
+        <router-link to="/products/moderation" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5">
+          <ShieldCheck class="w-4 h-4" />
+          Review Queue
+        </router-link>
         <router-link to="/products/import" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-1.5">
           <ArrowUpTrayIcon class="w-4 h-4" />
           Import
@@ -170,7 +174,7 @@ import { productApi } from '@/api'
 import { PencilIcon, TrashIcon, EyeIcon, CubeIcon, ArrowPathIcon, ArrowUpTrayIcon } from '@heroicons/vue/24/outline'
 import SelectBox from '@ecom/ui/components/SelectBox.vue'
 import { useCsvExport } from '@ecom/ui/composables/useCsvExport'
-import { Package, Download } from 'lucide-vue-next'
+import { Package, Download, ShieldCheck } from 'lucide-vue-next'
 
 const toast = useToast()
 const { exportToCsv } = useCsvExport()
@@ -186,9 +190,10 @@ const breadcrumbItems = computed(() => [
 
 const rowStatusOptions = [
   { value: 'active', label: 'Active' },
+  { value: 'pending_review', label: 'In Review' },
+  { value: 'rejected', label: 'Rejected' },
   { value: 'inactive', label: 'Inactive' },
   { value: 'draft', label: 'Draft' },
-  { value: 'pending', label: 'Pending' },
 ]
 
 const statusOptions = [

@@ -681,7 +681,8 @@ async function startImport() {
           price: row.price ? Number(row.price) : null,
           sale_price: row.sale_price ? Number(row.sale_price) : null,
           stock_quantity: row.stock_quantity ? Number(row.stock_quantity) : 0,
-          status: String(row.status || 'active').trim(),
+          // Imported products always land in draft; the API ignores any status sent here.
+          status: 'draft',
           category: String(row.category || '').trim(),
           brand: String(row.brand || '').trim(),
           short_description: String(row.short_description || '').trim(),
