@@ -332,7 +332,16 @@
             </div>
 
             <div class="flex gap-3 mt-6 pt-4 border-t border-gray-100">
-              <router-link to="/products" class="btn-primary px-5 py-2 text-sm">
+              <button
+                v-if="importedUuids.length"
+                @click="queueImportedForReview"
+                :disabled="queueing"
+                class="btn-primary px-5 py-2 text-sm gap-1.5 disabled:opacity-40"
+              >
+                <ArrowPathIcon v-if="queueing" class="w-4 h-4 animate-spin" />
+                {{ queueing ? 'Queueing...' : `Submit ${importedUuids.length} Drafts for Review` }}
+              </button>
+              <router-link to="/products" class="btn-ghost px-5 py-2 text-sm">
                 View All Products
               </router-link>
               <button @click="resetAll" class="btn-ghost text-sm">
@@ -645,6 +654,40 @@ function downloadTemplate() {
 
 // ─── Import ──────────────────────────────────────
 
+const importedUuids = ref([])
+const queueing = ref(false)
+
+async function queueImportedForReview() {
+  if (!importedUuids.value.length) return
+
+  queueing.value = true
+  try {
+    const res = await productApi.submitForReview({ uuids: importedUuids.value })
+    const data = res.data?.data || {}
+    const results = data.results || []
+
+    if (data.skipped) {
+      importSummary.value.errorDetails.push(
+        ...results.filter(r => !r.submitted).map((r, i) => ({
+          row: i + 1,
+          message: `${r.name || r.uuid}: ${r.message}`,
+        }))
+      )
+      toast.warning(`${data.submitted} queued for review, ${data.skipped} left as drafts.`)
+    } else {
+      toast.success(`${data.submitted} draft(s) queued for review.`)
+    }
+
+    // Keep only what still needs attention so a retry is one click.
+    importedUuids.value = results.filter(r => !r.submitted).map(r => r.uuid)
+    router.push('/products/moderation')
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'Could not queue the drafts for review.')
+  } finally {
+    queueing.value = false
+  }
+}
+
 async function startImport() {
   const validRows = filteredData.value.filter(r => !r._errors.length)
   if (!validRows.length) {
@@ -652,6 +695,7 @@ async function startImport() {
     return
   }
 
+  importedUuids.value = []
   importing.value = true
   importProgress.value = 0
   importCount.value = 0
@@ -695,7 +739,8 @@ async function startImport() {
         total_batches: Math.ceil(total / batchSize),
       }
 
-      await productApi.import(payload)
+      const res = await productApi.import(payload)
+      importedUuids.value.push(...(res.data?.data?.uuids || []))
       importSummary.value.created += batch.length
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message || 'Unknown error'
@@ -738,6 +783,7 @@ function exportErrors() {
 }
 
 function resetAll() {
+  importedUuids.value = []
   currentStep.value = 0
   rawFile.value = null
   parsedData.value = []

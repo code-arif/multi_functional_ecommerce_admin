@@ -49,6 +49,7 @@ export const productApi = {
   uploadImage: f => client.post('/admin/products/upload-image', f, { headers: { 'Content-Type': 'multipart/form-data' } }),
   uploadVideo: f => client.post('/admin/products/upload-video', f, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 }),
   import: d => client.post('/admin/products/import', d),
+  submitForReview: d => client.post('/admin/products/submit-for-review', d),
 }
 
 // Categories
