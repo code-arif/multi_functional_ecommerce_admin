@@ -11,6 +11,8 @@ export const shippingApi = {
   assignCourier:        (uuid, d)  => client.post(`/admin/shipping/shipments/${uuid}/assign-courier`, d),
   updateShipmentStatus: (uuid, d)  => client.post(`/admin/shipping/shipments/${uuid}/status`, d),
   bulkShipmentStatus:   data       => client.post('/admin/shipping/shipments/bulk-status', data),
+  shipmentAwb:          uuid       => client.get(`/admin/shipping/shipments/${uuid}/awb`, { responseType: 'blob' }),
+  shipmentPackingSlip:  uuid       => client.get(`/admin/shipping/shipments/${uuid}/packing-slip`, { responseType: 'blob' }),
 
   // Pickup Requests
   pickups:        params => client.get('/admin/shipping/pickups', { params }),
