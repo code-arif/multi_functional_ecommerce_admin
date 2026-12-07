@@ -23,6 +23,13 @@ export const useAuthStore = defineStore("auth", () => {
     return isSuperAdmin.value || permissions.value.includes(permission);
   }
 
+  // Routes gate on "any of these" the way the API middleware does
+  // (`permission:products.view,products.manage`).
+  function canAny(list) {
+    if (!list || !list.length) return true;
+    return isSuperAdmin.value || list.some((permission) => permissions.value.includes(permission));
+  }
+
   async function login(credentials) {
     const res = await authApi.login(credentials);
     const { user: u, token: t, permissions: p } = res.data.data;
@@ -75,12 +82,13 @@ export const useAuthStore = defineStore("auth", () => {
     user,
     token,
     permissions,
+    can,
+    canAny,
+    isSuperAdmin,
+    isAdmin,
     isLoggedIn,
     userName,
     userEmail,
-    isSuperAdmin,
-    isAdmin,
-    can,
     login,
     logout,
     fetchMe,

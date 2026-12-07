@@ -63,7 +63,7 @@
 
             <!-- Normal Navigation (hidden when searching) -->
             <template v-else>
-                <template v-for="group in navGroups" :key="group.name">
+                <template v-for="group in visibleNavGroups" :key="group.name">
                     <!-- Direct Link (e.g. Dashboard) -->
                     <router-link v-if="group.direct" :to="group.to"
                         class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition relative group"
@@ -136,6 +136,7 @@
 import { ref, reactive, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { canVisit } from '@/router/access'
 
 import {
     ChevronDoubleUpIcon,
@@ -326,6 +327,21 @@ const navGroups = [
     }
 ]
 
+/* ---------- Permission-aware menu ---------- */
+// A page the role cannot open is dropped from the menu (and from search), so the
+// panel never offers a link that only leads to a 403.
+function canOpen(path) {
+    return canVisit(auth, path)
+}
+
+const visibleNavGroups = computed(() =>
+    navGroups
+        .map(group => group.direct
+            ? (canOpen(group.to) ? group : null)
+            : { ...group, items: group.items.filter(item => canOpen(item.to)) })
+        .filter(group => group && (group.direct || group.items.length))
+)
+
 /* ---------- Search ---------- */
 const searchQuery = ref('')
 
@@ -333,7 +349,7 @@ const searchResults = computed(() => {
     const q = searchQuery.value.toLowerCase().trim()
     if (!q) return []
     const results = []
-    for (const group of navGroups) {
+    for (const group of visibleNavGroups.value) {
         if (group.direct) {
             if (group.name.toLowerCase().includes(q)) {
                 results.push({ ...group, group: '' })
@@ -350,7 +366,7 @@ const searchResults = computed(() => {
 })
 
 const allGroupsExpanded = computed(() =>
-    navGroups.filter(g => !g.direct).every(group => openGroups[group.name])
+    visibleNavGroups.value.filter(g => !g.direct && g.items.length).every(group => openGroups[group.name])
 )
 
 function saveGroupsState() {
@@ -397,7 +413,7 @@ function toggleGroup(name) {
 
 function toggleAllGroups() {
     const expand = !allGroupsExpanded.value
-    navGroups.filter(g => !g.direct).forEach(group => { openGroups[group.name] = expand })
+    visibleNavGroups.value.filter(g => !g.direct).forEach(group => { openGroups[group.name] = expand })
     saveGroupsState()
 }
 

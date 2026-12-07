@@ -27,12 +27,14 @@
     </div>
 
     <ProfileModal v-model="isProfileModalOpen" />
+    <TwoFactorChallenge />
 </template>
 
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Sidebar from '@/components/layout/Sidebar.vue'
+import TwoFactorChallenge from '@ecom/ui/components/security/TwoFactorChallenge.vue'
 import Navbar from '@/components/layout/Navbar.vue'
 import ProfileModal from '@ecom/ui/components/ProfileModal.vue'
 import { notificationApi } from '@/api/notification'

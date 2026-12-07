@@ -60,15 +60,21 @@
             </div>
         </div>
     </SettingsCard>
+
+    <!-- Per-account: enrolling here is what the API's step-up gate checks. -->
+    <TwoFactorCard class="mt-6" :api="twoFactorApi" />
 </template>
 
 <script setup>
 import { Shield } from 'lucide-vue-next'
 import SettingsCard from "@ecom/ui/components/SettingsCard.vue";
 import { useSettings } from "@ecom/ui/composables/useSettings.js";
+import { TwoFactorCard } from "@ecom/ui";
+import { twoFactorApi } from "@/api";
 
+// The old `two_factor_enabled` store toggle was retired: it was never read by any
+// code path, and per-account enrolment below is what the API actually enforces.
 const authToggles = [
-    { key: 'two_factor_enabled', label: 'Two-Factor Authentication', desc: 'Require 2FA for admin login' },
     { key: 'force_https', label: 'Force HTTPS', desc: 'Redirect all traffic to HTTPS' },
     { key: 'ip_whitelist_enabled', label: 'IP Whitelist (Admin)', desc: 'Restrict admin access by IP' },
 ]

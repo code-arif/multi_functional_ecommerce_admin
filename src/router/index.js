@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { canVisit } from "@/router/access";
 
 // Layout (keep eager — needed immediately)
 import AdminLayout from "@/components/layout/AdminLayout.vue";
@@ -24,6 +25,11 @@ const routes = [
                 path: "",
                 name: "dashboard",
                 component: () => import("@/pages/DashboardPage.vue"),
+            },
+            {
+                path: "forbidden",
+                name: "forbidden",
+                component: () => import("@/pages/ForbiddenPage.vue"),
             },
 
             // Products
@@ -555,6 +561,12 @@ router.beforeEach((to, from, next) => {
 
     if (to.meta.requiresAuth && !auth.isLoggedIn) return next("/login");
     if (to.meta.guest && auth.isLoggedIn) return next("/");
+
+    // Keep a page the role cannot use from mounting at all, instead of letting
+    // every request inside it come back 403.
+    if (to.meta.requiresAuth && to.name !== "forbidden" && !canVisit(auth, to.path)) {
+        return next({ name: "forbidden" });
+    }
 
     next();
 });
