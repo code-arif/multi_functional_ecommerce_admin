@@ -30,6 +30,7 @@ const RULES = [
   { prefix: 'campaigns', anyOf: ['promotions.view', 'promotions.manage', 'affiliate.view'] },
   { prefix: 'affiliate', anyOf: ['affiliate.view', 'affiliate.manage'] },
 
+  { prefix: 'finance', anyOf: ['finance.view', 'finance.manage'] },
   { prefix: 'vendors', anyOf: ['vendors.view', 'vendors.manage'] },
   { prefix: 'shops', anyOf: ['vendors.view', 'vendors.manage'] },
   { prefix: 'vendor-payouts', anyOf: ['finance.payouts', 'finance.view', 'finance.manage'] },
@@ -49,6 +50,8 @@ const RULES = [
   { prefix: 'chat-dashboard', anyOf: ['chat.view', 'chat.manage'] },
 
   { prefix: 'activity-log', anyOf: ['logs.view', 'logs.export', 'logs.clean'] },
+  { prefix: 'operations', anyOf: ['reports.view', 'reports.sales', 'reports.financial'] },
+  { prefix: 'support', anyOf: ['chat.view', 'chat.manage'] },
   { prefix: 'reports', anyOf: ['reports.view', 'reports.sales', 'reports.financial'] },
 
   { prefix: 'settings', anyOf: ['settings.view', 'settings.edit', 'settings.manage'] },

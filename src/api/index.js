@@ -118,6 +118,27 @@ export const codCollectionApi = {
   settle: id     => client.post(`/admin/finance/cod-collections/${id}/settle`),
 }
 
+// Finance console (P5): commissions, payouts, settlements, COD
+// Route keys are uuids: every finance model binds by its public uuid.
+export const financeApi = {
+  commissions:        p  => client.get('/admin/finance/commissions', { params: p }),
+  approveCommission:  id => client.post(`/admin/finance/commissions/${id}/approve`),
+
+  payouts:        p   => client.get('/admin/finance/payouts', { params: p }),
+  payoutSummary:  ()  => client.get('/admin/finance/payouts/summary'),
+  approvePayout:  id  => client.post(`/admin/finance/payouts/${id}/approve`),
+  rejectPayout:   (id, d) => client.post(`/admin/finance/payouts/${id}/reject`, d),
+  completePayout: id  => client.post(`/admin/finance/payouts/${id}/complete`),
+
+  settlements:        p => client.get('/admin/finance/settlements', { params: p }),
+  generateSettlement: d => client.post('/admin/finance/settlements/generate', d),
+  finalizeSettlement: id => client.post(`/admin/finance/settlements/${id}/finalize`),
+
+  codCollections: p => client.get('/admin/finance/cod-collections', { params: p }),
+  remitCod:  (id, d) => client.post(`/admin/finance/cod-collections/${id}/remit`, d),
+  settleCod: id     => client.post(`/admin/finance/cod-collections/${id}/settle`),
+}
+
 // Coupons
 export const couponApi = {
   list:    p      => client.get('/admin/coupons', { params: p }),
@@ -210,6 +231,26 @@ export const chatApi = {
   messages:    (id,p)  => client.get(`/admin/chat/room/${id}/messages`, { params: p }),
   send:        (id,d)  => client.post(`/admin/chat/room/${id}/messages`, d),
   close:       id      => client.post(`/admin/chat/room/${id}/close`),
+}
+
+// Audit trail (P5)
+export const activityApi = {
+  list: p => client.get('/admin/logs', { params: p }),
+  show: uuid => client.get(`/admin/logs/${uuid}`),
+}
+
+// Support operations (P5): routing, priority, canned replies
+export const supportOpsApi = {
+  tickets:  p => client.get('/admin/support/tickets', { params: p }),
+  show:     uuid => client.get(`/admin/support/tickets/${uuid}`),
+  assign:   (uuid, userId) => client.patch(`/admin/support/tickets/${uuid}/assign`, { assigned_to: userId }),
+  priority: (uuid, priority) => client.patch(`/admin/support/tickets/${uuid}/priority`, { priority }),
+  status:   (uuid, status) => client.patch(`/admin/support/tickets/${uuid}/status`, { status }),
+  reply:    (uuid, message) => client.post(`/admin/support/tickets/${uuid}/messages`, { message }),
+  canned:   p => client.get('/admin/support/canned-responses', { params: p }),
+  createCanned: d => client.post('/admin/support/canned-responses', d),
+  updateCanned: (id, d) => client.put(`/admin/support/canned-responses/${id}`, d),
+  deleteCanned: id => client.delete(`/admin/support/canned-responses/${id}`),
 }
 
 // Notifications & RBAC

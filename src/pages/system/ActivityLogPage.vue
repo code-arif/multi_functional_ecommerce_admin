@@ -125,6 +125,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { Download as DownloadIcon } from 'lucide-vue-next'
 import { useToast } from 'vue-toastification'
+import { activityApi } from '@/api'
 
 const toast = useToast()
 
@@ -145,13 +146,7 @@ const actionOptions = [
   { value: 'security', label: 'Security' },
 ]
 
-const adminOptions = [
-  { value: '', label: 'All Admins' },
-  { value: 'Super Admin', label: 'Super Admin' },
-  { value: 'Sarah Chen', label: 'Sarah Chen' },
-  { value: 'Mike Johnson', label: 'Mike Johnson' },
-  { value: 'Emily Davis', label: 'Emily Davis' },
-]
+const adminOptions = ref([{ value: '', label: 'All Admins' }])
 
 const datePresets = [
   { label: 'Today', days: 1 },
@@ -206,46 +201,6 @@ function actionColor(action) {
   return colors[action] || '#94A3B8'
 }
 
-function generateMockData() {
-  const admins = ['Super Admin', 'Sarah Chen', 'Mike Johnson', 'Emily Davis']
-  const actions = ['login', 'create', 'update', 'delete', 'approve', 'reject', 'payment', 'settings', 'security', 'export']
-  const descriptions = {
-    login: ['Logged in from admin panel', 'Logged out', 'Failed login attempt detected', 'Session expired, re-authenticated'],
-    create: ['Created new product "Wireless Headphones Pro"', 'Added new vendor "GreenLeaf Organics"', 'Created coupon code "SUMMER25"', 'Registered new admin user', 'Created new category "Smart Home"'],
-    update: ['Updated product price for item #1284', 'Modified vendor commission rate', 'Changed order status to shipped', 'Updated site logo and branding', 'Modified shipping zone rates'],
-    delete: ['Deleted review #4521', 'Removed inactive vendor account', 'Deleted expired coupon "OLD20"', 'Removed outdated banner image'],
-    approve: ['Approved vendor application "TechGadgets Inc"', 'Approved product #3821 for listing', 'Rejected product "Dubious Supplement" for policy violation', 'Approved shop design update'],
-    payment: ['Processed vendor payout ৳125,000', 'Payment gateway configured', 'Refund processed for order #ORD-4521', 'Commission payout batch completed'],
-    settings: ['Updated general store settings', 'Changed tax configuration', 'Modified email SMTP settings', 'Updated SEO meta data', 'Changed theme from Default to Indigo'],
-    security: ['Two-factor authentication enabled', 'Password changed', 'API key regenerated', 'IP whitelist updated', 'Permissions modified for role "Manager"'],
-    export: ['Exported product catalog (45 items)', 'Exported order report for March 2026', 'Downloaded customer list CSV'],
-  }
-  const ips = ['192.168.1.100', '10.0.0.45', '172.16.0.88', '203.0.113.42', '198.51.100.17']
-  const browsers = ['Chrome 126 / Win', 'Firefox 128 / macOS', 'Safari 17 / iOS', 'Edge 126 / Win', 'Chrome 125 / Linux']
-
-  const logs = []
-  for (let i = 1; i <= 200; i++) {
-    const action = actions[Math.floor(Math.random() * actions.length)]
-    const descs = descriptions[action] || descriptions.login
-    const date = new Date()
-    date.setHours(date.getHours() - Math.floor(Math.random() * 720))
-    date.setMinutes(Math.floor(Math.random() * 60))
-
-    logs.push({
-      id: i,
-      action,
-      admin: admins[Math.floor(Math.random() * admins.length)],
-      description: descs[Math.floor(Math.random() * descs.length)],
-      created_at: date.toISOString(),
-      ip: ips[Math.floor(Math.random() * ips.length)],
-      browser: browsers[Math.floor(Math.random() * browsers.length)],
-      important: Math.random() < 0.15,
-    })
-  }
-  logs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-  return logs
-}
-
 /* ─── Activity Stats ─── */
 const activityStats = computed(() => [
   { label: 'Total Actions', value: allLogs.value.length, icon: ClipboardDocumentListIcon, color: '#2E7D32' },
@@ -293,11 +248,13 @@ const filteredLogs = computed(() => {
 
 function applyFilters() {
   currentPage.value = 1
+  loadLogs()
 }
 
 function resetFilters() {
   filters.value = { action: '', admin: '', dateFrom: '', dateTo: '' }
   currentPage.value = 1
+  loadLogs()
 }
 
 function loadPage(page) {
@@ -346,9 +303,65 @@ function exportCSV() {
   toast.success('Activity log exported!')
 }
 
-onMounted(() => {
-  allLogs.value = generateMockData()
-})
+/* ─── Live audit feed ─── */
+const loading = ref(false)
+
+const CATEGORY = {
+  'commission.approved': 'approve',
+  'payout.approved': 'approve',
+  'payout.completed': 'payment',
+  'payout.rejected': 'reject',
+  'cod.remitted': 'payment',
+  'cod.settled': 'payment',
+  'settlement.generated': 'create',
+  'settlement.finalized': 'approve',
+}
+
+function categorize(action) {
+  if (CATEGORY[action]) return CATEGORY[action]
+  const head = (action || '').split('.')[0]
+  return ['create', 'update', 'delete', 'login', 'security', 'settings', 'export'].includes(head) ? head : 'update'
+}
+
+function describe(log) {
+  const changes = Object.keys(log.new_values || {})
+  const detail = changes.length ? ` (${changes.map(k => `${k}: ${log.new_values[k]}`).join(', ')})` : ''
+  return `${log.module} · ${log.action}${detail}`
+}
+
+async function loadLogs() {
+  loading.value = true
+  try {
+    const { data } = await activityApi.list({
+      from: filters.value.dateFrom || undefined,
+      to: filters.value.dateTo || undefined,
+      per_page: 200,
+    })
+    const rows = data.data || []
+    allLogs.value = rows.map(log => ({
+      id: log.uuid,
+      action: categorize(log.action),
+      rawAction: log.action,
+      admin: log.user?.name || 'System',
+      description: describe(log),
+      created_at: log.created_at,
+      ip: log.ip || '—',
+      browser: '—',
+      important: ['delete', 'reject', 'security'].includes(categorize(log.action)),
+    }))
+    adminOptions.value = [
+      { value: '', label: 'All Admins' },
+      ...[...new Set(allLogs.value.map(l => l.admin))].map(name => ({ value: name, label: name })),
+    ]
+    currentPage.value = 1
+  } catch (e) {
+    toast.error('Could not load the activity log.')
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadLogs)
 </script>
 
 <style scoped>

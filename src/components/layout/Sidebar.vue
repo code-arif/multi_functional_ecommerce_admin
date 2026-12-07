@@ -234,6 +234,23 @@ const navGroups = [
         ]
     },
     {
+        name: 'Operations', icon: ChartBarIcon,
+        items: [
+            { name: 'Operations Overview', to: '/operations', icon: ChartBarIcon },
+            { name: 'Support Queue', to: '/support/queue', icon: ChatBubbleLeftRightIcon },
+            { name: 'Activity Log', to: '/activity-log', icon: ClipboardDocumentListIcon },
+        ]
+    },
+    {
+        name: 'Finance', icon: BanknotesIcon,
+        items: [
+            { name: 'Commission Queue', to: '/finance/commissions', icon: BanknotesIcon },
+            { name: 'Payout Requests', to: '/finance/payouts', icon: BanknotesIcon },
+            { name: 'COD Collections', to: '/finance/cod', icon: ArrowPathIcon },
+            { name: 'Settlements', to: '/finance/settlements', icon: DocumentTextIcon },
+        ]
+    },
+    {
         name: 'Orders', icon: ClipboardDocumentListIcon,
         items: [
             { name: 'All Orders', to: '/orders', icon: ClipboardDocumentListIcon },

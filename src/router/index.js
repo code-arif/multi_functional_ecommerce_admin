@@ -138,6 +138,44 @@ const routes = [
                 name: "returns",
                 component: () => import("@/pages/orders/ReturnsPage.vue"),
             },
+            // Operations (P5)
+            {
+                path: "operations",
+                name: "operations",
+                component: () => import("@/pages/operations/OperationsPage.vue"),
+                meta: { requiresAuth: true },
+            },
+            {
+                path: "support/queue",
+                name: "support-queue",
+                component: () => import("@/pages/support/SupportQueuePage.vue"),
+                meta: { requiresAuth: true },
+            },
+            // Finance console (P5)
+            {
+                path: "finance/commissions",
+                name: "finance-commissions",
+                component: () => import("@/pages/finance/CommissionsPage.vue"),
+                meta: { requiresAuth: true },
+            },
+            {
+                path: "finance/payouts",
+                name: "finance-payouts",
+                component: () => import("@/pages/finance/PayoutsPage.vue"),
+                meta: { requiresAuth: true },
+            },
+            {
+                path: "finance/cod",
+                name: "finance-cod",
+                component: () => import("@/pages/finance/CodCollectionsPage.vue"),
+                meta: { requiresAuth: true },
+            },
+            {
+                path: "finance/settlements",
+                name: "finance-settlements",
+                component: () => import("@/pages/finance/SettlementsPage.vue"),
+                meta: { requiresAuth: true },
+            },
             {
                 path: "transactions",
                 name: "transactions",
