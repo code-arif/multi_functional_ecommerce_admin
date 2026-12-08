@@ -239,6 +239,7 @@ const navGroups = [
             { name: 'Operations Overview', to: '/operations', icon: ChartBarIcon },
             { name: 'Support Queue', to: '/support/queue', icon: ChatBubbleLeftRightIcon },
             { name: 'Activity Log', to: '/activity-log', icon: ClipboardDocumentListIcon },
+            { name: 'Search Insights', to: '/search/insights', icon: MagnifyingGlassIcon },
         ]
     },
     {

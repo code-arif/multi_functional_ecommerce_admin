@@ -151,6 +151,13 @@ const routes = [
                 component: () => import("@/pages/support/SupportQueuePage.vue"),
                 meta: { requiresAuth: true },
             },
+            // Search insights (P6)
+            {
+                path: "search/insights",
+                name: "search-insights",
+                component: () => import("@/pages/search/SearchInsightsPage.vue"),
+                meta: { requiresAuth: true },
+            },
             // Finance console (P5)
             {
                 path: "finance/commissions",

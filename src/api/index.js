@@ -253,6 +253,15 @@ export const supportOpsApi = {
   deleteCanned: id => client.delete(`/admin/support/canned-responses/${id}`),
 }
 
+// Search insights (P6): analytics, zero-result report, engine status, reindex
+export const searchApi = {
+  analytics:   p => client.get('/admin/search/analytics', { params: p }),
+  zeroResults: p => client.get('/admin/search/zero-results', { params: p }),
+  popular:     p => client.get('/admin/search/popular', { params: p }),
+  status:      () => client.get('/admin/search/status'),
+  reindex:     () => client.post('/admin/search/reindex'),
+}
+
 // Notifications & RBAC
 export { notificationApi } from './notification'
 export { vendorApi } from './vendor'

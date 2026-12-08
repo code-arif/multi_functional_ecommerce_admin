@@ -51,6 +51,7 @@ const RULES = [
 
   { prefix: 'activity-log', anyOf: ['logs.view', 'logs.export', 'logs.clean'] },
   { prefix: 'operations', anyOf: ['reports.view', 'reports.sales', 'reports.financial'] },
+  { prefix: 'search/insights', anyOf: ['search.view', 'search.manage'] },
   { prefix: 'support', anyOf: ['chat.view', 'chat.manage'] },
   { prefix: 'reports', anyOf: ['reports.view', 'reports.sales', 'reports.financial'] },
 
