@@ -129,7 +129,7 @@
             <div v-if="product.description">
               <p class="text-gray-400 text-xs mb-1">Description</p>
               <div class="prose prose-sm max-w-none text-gray-700 border border-gray-100 rounded-lg p-3"
-                v-html="product.description" />
+                v-html="safeDescription" />
             </div>
           </div>
         </div>
@@ -526,6 +526,7 @@ import ConfirmModal from '@ecom/ui/components/ConfirmModal.vue'
 import { productApi } from '@/api'
 import { PencilIcon, TrashIcon, PencilSquareIcon, CubeIcon } from '@heroicons/vue/24/outline'
 import { Flame } from 'lucide-vue-next'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 
 const route = useRoute()
 const router = useRouter()
@@ -537,6 +538,9 @@ const error = ref(null)
 const activeImage = ref(null)
 const deleteTarget = ref(null)
 const deleting = ref(false)
+
+// SEC-01: description is rich HTML from a vendor, so sanitize it before rendering.
+const safeDescription = computed(() => sanitizeHtml(product.value?.description || ''))
 
 const breadcrumbItems = computed(() => [
   { label: 'Products', to: '/products', icon: CubeIcon },
