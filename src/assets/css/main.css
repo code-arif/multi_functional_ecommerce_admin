@@ -450,6 +450,34 @@
     --shadow-dropdown: 0 10px 40px rgba(0,0,0,0.12);
 }
 
+/* ================================================================
+   ACCENT SIDEBAR
+   Keeps the sidebar layout and component structure unchanged while
+   deriving its contrast palette from the selected theme.
+   ================================================================ */
+:root,
+[data-theme="coffee"],
+[data-theme="default"],
+[data-theme="tint"],
+[data-theme="dark-aqua"],
+[data-theme="royal"],
+[data-theme="crimson"],
+[data-theme="amber"],
+[data-theme="rose"],
+[data-theme="indigo"] {
+    --sidebar-bg: var(--color-primary-dark);
+    --sidebar-hover: color-mix(in srgb, var(--color-primary) 72%, white);
+    --sidebar-text: #FFFFFF;
+    --sidebar-text-muted: rgba(255, 255, 255, 0.72);
+    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --sidebar-active-bg: #FFFFFF;
+    --sidebar-active-text: var(--color-primary-dark);
+    --sidebar-search-bg: color-mix(in srgb, var(--color-primary-dark) 82%, black);
+    --sidebar-search-border: rgba(255, 255, 255, 0.18);
+    --sidebar-search-placeholder: rgba(255, 255, 255, 0.62);
+    --sidebar-logo-bg: var(--color-primary);
+}
+
 body {
     font-family: "Roboto", sans-serif;
     background: var(--app-bg);
