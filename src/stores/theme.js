@@ -5,10 +5,13 @@ export const useThemeStore = defineStore('theme', () => {
   const STORAGE_KEY = 'admin_color_theme'
 
   const savedTheme = localStorage.getItem(STORAGE_KEY)
-  const colorTheme = ref(savedTheme === 'default' || !savedTheme ? 'coffee' : savedTheme)
-  if (savedTheme === 'default' || !savedTheme) {
-    localStorage.setItem(STORAGE_KEY, 'coffee')
-  }
+  const initialTheme = !savedTheme || savedTheme === 'default'
+    ? 'coffee'
+    : savedTheme === 'tint'
+      ? 'fresh'
+      : savedTheme
+  const colorTheme = ref(initialTheme)
+  if (initialTheme !== savedTheme) localStorage.setItem(STORAGE_KEY, initialTheme)
 
   // ── Transition state ──
   let transitionTimer = null
@@ -42,7 +45,7 @@ export const useThemeStore = defineStore('theme', () => {
   // Available themes with labels and colors
   const themes = [
     { id: 'coffee',    label: 'Coffee',    color: '#6F4E37', light: '#F3ECE6' },
-    { id: 'tint',      label: 'Tint',      color: '#2563EB', light: '#DBEAFE' },
+    { id: 'fresh',     label: 'Fresh',     color: '#F97345', light: '#FFF0E8' },
     { id: 'dark-aqua', label: 'Dark Aqua', color: '#0D9488', light: '#CCFBF1' },
     { id: 'royal',     label: 'Royal',     color: '#7C3AED', light: '#EDE9FE' },
     { id: 'crimson',   label: 'Crimson',   color: '#DC2626', light: '#FEE2E2' },

@@ -189,37 +189,22 @@
         <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-light)">
           <div>
             <h3 class="font-bold text-sm" style="color: var(--text-primary)">Top Selling Products</h3>
-            <p class="text-xs mt-0.5" style="color: var(--text-muted)">Best performers this month</p>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted)">Revenue by product · Top performers this month</p>
           </div>
           <router-link to="/reports" class="text-xs font-semibold" style="color: var(--color-primary)">
             Full Report →
           </router-link>
         </div>
         <div v-if="loadingTop" class="py-12 text-center text-sm" style="color: var(--text-muted)">Loading...</div>
-        <div v-else class="divide-y" style="border-color: var(--border-light)">
-          <div v-for="(p, i) in topProducts" :key="p.product_id"
-            class="flex items-center gap-3 px-5 py-3.5 transition-all duration-200 hover:pl-6"
-            style="border-color: var(--border-light)"
-          >
-            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0"
-              :style="{ backgroundColor: rankBg(i), color: rankColor(i) }">
-              {{ ['🥇', '🥈', '🥉'][i] || `#${i + 1}` }}
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-semibold truncate" style="color: var(--text-primary)">
-                {{ p.product_name }}
-              </p>
-              <p class="text-xs" style="color: var(--text-muted)">{{ p.total_sold }} units sold</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-bold" style="color: var(--text-primary)">
-                ৳{{ Number(p.total_revenue).toLocaleString() }}
-              </p>
-              <p class="text-[11px] font-medium" :style="{ color: trendColor(p.total_sold) }">
-                {{ i === 0 ? '🏆 Top seller' : '▲ Trending' }}
-              </p>
-            </div>
-          </div>
+        <div v-else-if="!topProducts.length" class="py-12 text-center text-sm" style="color: var(--text-muted)">
+          No product revenue data available.
+        </div>
+        <div v-else class="h-64 px-4 py-3">
+          <canvas
+            ref="topProductsChartRef"
+            role="img"
+            aria-label="Horizontal bar chart showing revenue by top-selling product"
+          />
         </div>
       </div>
     </div>
@@ -377,7 +362,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { Chart, registerables } from 'chart.js'
 import SelectBox from '@ecom/ui/components/SelectBox.vue'
 import StatusBadge from '@ecom/ui/components/StatusBadge.vue'
@@ -405,6 +390,7 @@ const loadingOrders = ref(true)
 const loadingTop = ref(true)
 const revenueChartRef = ref(null)
 const statusChartRef = ref(null)
+const topProductsChartRef = ref(null)
 const chartPeriod = ref('daily')
 const chartPeriodOptions = [
   { value: 'daily', label: 'Daily' },
@@ -412,6 +398,7 @@ const chartPeriodOptions = [
 ]
 let revenueChart = null
 let statusChart = null
+let topProductsChart = null
 
 /* ─── Date & Greeting ─── */
 const todayDate = new Date().toLocaleDateString('en-GB', {
@@ -443,16 +430,6 @@ function orderColor(name) {
   for (let i = 0; i < (name || '').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash)
   return colors[Math.abs(hash) % colors.length]
 }
-function rankBg(i) {
-  return ['#FEF3C7', '#F1F5F9', '#FFEDD5'][i] || '#F8FAFC'
-}
-function rankColor(i) {
-  return ['#D97706', '#64748B', '#EA580C'][i] || '#94A3B8'
-}
-function trendColor(sold) {
-  return sold > 50 ? 'var(--success)' : 'var(--text-muted)'
-}
-
 /* ─── Hero Mini Stats ─── */
 const heroStats = computed(() => [
   { label: 'Today Revenue', value: `৳${Number(stats.value.today_sales || 0).toLocaleString()}` },
@@ -726,6 +703,68 @@ async function loadTopProducts() {
     topProducts.value = res.data.data || []
   } catch { topProducts.value = [] }
   loadingTop.value = false
+  await nextTick()
+  buildTopProductsChart()
+}
+
+function buildTopProductsChart() {
+  if (topProductsChart) topProductsChart.destroy()
+  if (!topProductsChartRef.value || !topProducts.value.length) return
+
+  const primary = getCSSVar('--color-primary') || '#F97345'
+  const labels = topProducts.value.map(product => product.product_name || 'Unnamed product')
+  const revenue = topProducts.value.map(product => Number(product.total_revenue) || 0)
+
+  topProductsChart = new Chart(topProductsChartRef.value, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Revenue',
+        data: revenue,
+        backgroundColor: hexToRGBA(primary, 0.78),
+        borderColor: primary,
+        borderWidth: 1,
+        borderRadius: 5,
+        maxBarThickness: 22,
+      }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: getCSSVar('--surface') || '#fff',
+          titleColor: getCSSVar('--text-primary') || '#1E293B',
+          bodyColor: getCSSVar('--text-secondary') || '#64748B',
+          borderColor: getCSSVar('--border') || '#E2E8F0',
+          borderWidth: 1,
+          cornerRadius: 8,
+          callbacks: { label: context => `৳${Number(context.raw).toLocaleString()}` },
+        },
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: getCSSVar('--border-light') || '#F1F5F9' },
+          ticks: {
+            color: getCSSVar('--text-muted') || '#94A3B8',
+            font: { size: 10 },
+            callback: value => `৳${Number(value).toLocaleString()}`,
+          },
+        },
+        y: {
+          grid: { display: false },
+          ticks: {
+            color: getCSSVar('--text-secondary') || '#64748B',
+            font: { size: 10 },
+          },
+        },
+      },
+    },
+  })
 }
 
 /* ─── Rebuild charts on theme change ─── */
@@ -733,6 +772,7 @@ function refreshThemeCharts() {
   Object.assign(statusColors, buildStatusColors())
   loadChart()
   loadStatusChart()
+  buildTopProductsChart()
 }
 watch(() => themeStore.colorTheme, refreshThemeCharts)
 
@@ -749,6 +789,7 @@ onMounted(async () => {
 onUnmounted(() => {
   if (revenueChart) revenueChart.destroy()
   if (statusChart) statusChart.destroy()
+  if (topProductsChart) topProductsChart.destroy()
 })
 </script>
 
