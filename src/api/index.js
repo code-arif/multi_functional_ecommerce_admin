@@ -12,13 +12,50 @@ client.interceptors.request.use(cfg => {
   return cfg
 })
 
+// SEC-10: a bearer token lives 480 minutes by default. On a 401, swap it for a
+// fresh one once and replay the request. Requests that fail at the same time
+// share one refresh call, so only one token rotation happens.
+let refreshing = null
+
+function refreshToken() {
+  if (!refreshing) {
+    refreshing = client
+      .post('/auth/refresh', null, { _skipAuthRefresh: true })
+      .then(res => {
+        const t = res.data?.data?.token
+        if (!t) throw new Error('Refresh returned no token.')
+        localStorage.setItem('admin_token', t)
+        return t
+      })
+      .finally(() => { refreshing = null })
+  }
+  return refreshing
+}
+
+function clearSession() {
+  localStorage.removeItem('admin_token')
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login'
+  }
+}
+
 client.interceptors.response.use(r => r, async err => {
-  const isLoginReq = err.config?.url?.includes('/auth/admin/login')
+  const url = err.config?.url || ''
+  const isLoginReq = url.includes('/auth/admin/login')
+  const isRefreshReq = url.includes('/auth/refresh')
   if (err.response?.status === 401 && !isLoginReq) {
-    localStorage.removeItem('admin_token')
-    if (window.location.pathname !== '/login') {
-      window.location.href = '/login'
+    if (!isRefreshReq && !err.config?._retried && localStorage.getItem('admin_token')) {
+      try {
+        await refreshToken()
+        err.config._retried = true
+        return client.request(err.config)
+      } catch (refreshErr) {
+        // A 401 on refresh already cleared the session. Any other failure (a
+        // 500, a network drop) keeps the token and reports the first error.
+        if (refreshErr?.response?.status !== 401) return Promise.reject(err)
+      }
     }
+    clearSession()
   }
   if (err.response?.status === 403 && !isLoginReq)  useToast().error(err.response?.data?.message || 'Access denied.')
   if (err.response?.status === 500)  useToast().error('Server error. Please try again.')
