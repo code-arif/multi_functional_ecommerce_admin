@@ -453,7 +453,8 @@ function isActive(path) {
     background-color: var(--sidebar-bg);
     color: var(--sidebar-text);
     border-right: 1px solid var(--sidebar-border);
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 /* Logo section */
