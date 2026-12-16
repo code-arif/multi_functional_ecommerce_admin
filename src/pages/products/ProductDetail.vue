@@ -9,7 +9,7 @@
     <!-- Loading state -->
     <div v-if="loading" class="flex items-center justify-center py-24">
       <div class="flex flex-col items-center gap-3 text-gray-400">
-        <svg class="w-8 h-8 animate-spin text-[#2E7D32]" fill="none" viewBox="0 0 24 24">
+        <svg class="w-8 h-8 animate-spin text-[#6F4E37]" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
@@ -49,7 +49,7 @@
               <button v-for="(img, i) in allImages" :key="i" @click="activeImage = img.url" :class="[
                 'w-17 h-17 rounded-xl overflow-hidden border-2 shrink-0 transition',
                 activeImage === img.url
-                  ? 'border-[#4CAF50]'
+                  ? 'border-[#A67C52]'
                   : 'border-gray-200 hover:border-gray-400'
               ]">
                 <img :src="img.url" class="w-full h-full object-cover" />
@@ -245,7 +245,7 @@
             <div v-if="product.affiliate_link">
               <p class="text-gray-400 text-xs mb-1">Affiliate Link</p>
               <a :href="product.affiliate_link" target="_blank"
-                class="text-[#4CAF50] hover:underline break-all text-xs">
+                class="text-[#A67C52] hover:underline break-all text-xs">
                 {{ product.affiliate_link }}
               </a>
             </div>
@@ -264,7 +264,7 @@
               <p class="text-xs text-gray-400 mb-2">{{ attr.name }}</p>
               <div class="flex flex-wrap gap-2">
                 <span v-for="val in attr.values" :key="val.id"
-                  class="inline-flex items-center gap-1.5 bg-green-50 text-[#2E7D32] text-xs font-semibold px-2.5 py-1 rounded-full">
+                  class="inline-flex items-center gap-1.5 bg-green-50 text-[#6F4E37] text-xs font-semibold px-2.5 py-1 rounded-full">
                   <span v-if="val.color_code" :style="{ background: val.color_code }"
                     class="w-3 h-3 rounded-full inline-block border border-white" />
                   {{ val.value }}
@@ -321,7 +321,7 @@
               <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-2">
                   <div
-                    class="w-8 h-8 rounded-full bg-[#4CAF50] flex items-center justify-center text-white text-xs font-bold">
+                    class="w-8 h-8 rounded-full bg-[#A67C52] flex items-center justify-center text-white text-xs font-bold">
                     {{ review.user?.name?.[0]?.toUpperCase() || 'U' }}
                   </div>
                   <div>
@@ -372,7 +372,7 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-500">Featured</span>
-              <span :class="product.is_featured ? 'text-[#2E7D32]' : 'text-gray-300'" class="text-lg">★</span>
+              <span :class="product.is_featured ? 'text-[#6F4E37]' : 'text-gray-300'" class="text-lg">★</span>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-500">New</span>
@@ -495,7 +495,7 @@
           <h3 class="font-bold text-gray-900 mb-3">Actions</h3>
           <div class="space-y-2">
             <router-link :to="`/products/${product.uuid}/edit`"
-              class="flex items-center gap-2 w-full text-sm text-[#2E7D32] hover:bg-green-50 px-3 py-2 rounded-lg transition">
+              class="flex items-center gap-2 w-full text-sm text-[#6F4E37] hover:bg-green-50 px-3 py-2 rounded-lg transition">
               <PencilSquareIcon class="w-4 h-4" />
               Edit Product
             </router-link>

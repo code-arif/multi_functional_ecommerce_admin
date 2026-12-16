@@ -11,15 +11,15 @@
             <div v-if="fileSize" class="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] px-2 py-0.5 rounded-md backdrop-blur-sm">{{ fileSize }}</div>
         </div>
         <div v-else class="relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all"
-            :class="[isDragging ? 'border-[#4CAF50] bg-green-50 scale-[1.02]' : 'border-gray-200 hover:border-[#4CAF50] hover:bg-green-50/30']"
+            :class="[isDragging ? 'border-[#A67C52] bg-green-50 scale-[1.02]' : 'border-gray-200 hover:border-[#A67C52] hover:bg-green-50/30']"
             @click="triggerInput" @dragover.prevent="isDragging = true" @dragleave.prevent="isDragging = false"
             @drop.prevent="onDrop" @keydown.enter="triggerInput" @keydown.space.prevent="triggerInput" role="button" tabindex="0">
             <input ref="fileInput" type="file" :accept="accept" class="hidden" @change="onFileChange" />
             <div class="mb-3 transition-transform" :class="isDragging ? 'scale-110' : ''">
-                <CloudArrowUpIcon v-if="isDragging" class="w-10 h-10 text-[#4CAF50] mx-auto" />
+                <CloudArrowUpIcon v-if="isDragging" class="w-10 h-10 text-[#A67C52] mx-auto" />
                 <PhotoIcon v-else class="w-10 h-10 text-gray-300 mx-auto" />
             </div>
-            <p class="text-sm font-semibold text-gray-700"><span class="text-[#4CAF50]">Click to upload</span> or drag and drop</p>
+            <p class="text-sm font-semibold text-gray-700"><span class="text-[#A67C52]">Click to upload</span> or drag and drop</p>
             <p class="text-xs text-gray-400 mt-1">{{ acceptDescription }} — Max {{ maxSizeMB }}MB</p>
         </div>
         <p v-if="error" class="text-red-500 text-xs mt-1.5 flex items-center gap-1">

@@ -438,7 +438,7 @@ function hexToRGBA(hex, alpha) {
   return isNaN(r) ? `rgba(46, 125, 50, ${alpha})` : `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 function orderColor(name) {
-  const colors = ['#2E7D32', '#2563EB', '#7C3AED', '#DC2626', '#D97706', '#0891B2', '#DB2777', '#EA580C']
+  const colors = ['#6F4E37', '#2563EB', '#7C3AED', '#DC2626', '#D97706', '#0891B2', '#DB2777', '#EA580C']
   let hash = 0
   for (let i = 0; i < (name || '').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash)
   return colors[Math.abs(hash) % colors.length]
@@ -469,12 +469,12 @@ const showCustomizeModal = ref(false)
 
 /* ─── All available card definitions ─── */
 const CARD_DEFS = [
-  { key: 'today_revenue', label: "Today's Revenue", subtitle: 'Daily earnings', prefix: '৳', icon: DollarSign, gradient: 'linear-gradient(135deg, #2E7D32, #1B5E20)', shadowColor: '#2E7D32', progress: 75, change: 12, dotColor: '#2E7D32', valueKey: 'today_sales' },
+  { key: 'today_revenue', label: "Today's Revenue", subtitle: 'Daily earnings', prefix: '৳', icon: DollarSign, gradient: 'linear-gradient(135deg, #6F4E37, #4B3526)', shadowColor: '#6F4E37', progress: 75, change: 12, dotColor: '#6F4E37', valueKey: 'today_sales' },
   { key: 'monthly_revenue', label: 'Monthly Revenue', subtitle: '30-day revenue', prefix: '৳', icon: ChartBar, gradient: 'linear-gradient(135deg, #2563EB, #1D4ED8)', shadowColor: '#2563EB', progress: 60, change: 8, dotColor: '#2563EB', valueKey: 'monthly_sales' },
   { key: 'total_orders', label: 'Total Orders', subtitle: 'All time orders', prefix: '', icon: ShoppingCart, gradient: 'linear-gradient(135deg, #7C3AED, #5B21B6)', shadowColor: '#7C3AED', progress: 80, change: 15, dotColor: '#7C3AED', valueKey: 'total_orders' },
   { key: 'pending_orders', label: 'Pending Orders', subtitle: 'Awaiting processing', prefix: '', icon: Clock, gradient: 'linear-gradient(135deg, #D97706, #B45309)', shadowColor: '#D97706', progress: 30, change: -5, dotColor: '#D97706', valueKey: 'pending_orders' },
   { key: 'total_customers', label: 'Total Customers', subtitle: 'Registered users', prefix: '', icon: Users, gradient: 'linear-gradient(135deg, #0891B2, #065666)', shadowColor: '#0891B2', progress: 65, change: 22, dotColor: '#0891B2', valueKey: 'total_customers' },
-  { key: 'active_products', label: 'Active Products', subtitle: 'Listed inventory', prefix: '', icon: ListIndentIncrease, gradient: 'linear-gradient(135deg, #4CAF50, #2E7D32)', shadowColor: '#4CAF50', progress: 85, change: 6, dotColor: '#4CAF50', valueKey: 'total_products' },
+  { key: 'active_products', label: 'Active Products', subtitle: 'Listed inventory', prefix: '', icon: ListIndentIncrease, gradient: 'linear-gradient(135deg, #A67C52, #6F4E37)', shadowColor: '#A67C52', progress: 85, change: 6, dotColor: '#A67C52', valueKey: 'total_products' },
   { key: 'low_stock', label: 'Low Stock Items', subtitle: 'Needs replenishment', prefix: '', icon: FileExclamationPoint, gradient: 'linear-gradient(135deg, #DC2626, #991B1B)', shadowColor: '#DC2626', progress: 15, change: -18, dotColor: '#DC2626', valueKey: 'low_stock_products' },
   { key: 'month_sales', label: 'This Month Sales', subtitle: 'Current period', prefix: '৳', icon: Banknote, gradient: 'linear-gradient(135deg, #DB2777, #9D174D)', shadowColor: '#DB2777', progress: 55, change: 10, dotColor: '#DB2777', valueKey: 'revenue_this_month' },
 ]
@@ -546,7 +546,7 @@ const visibleStatCards = computed(() => {
 
 /* ─── Quick Actions ─── */
 const quickActions = [
-  { label: 'Add Product', to: '/products/create', icon: PlusCircle, color: '#2E7D32' },
+  { label: 'Add Product', to: '/products/create', icon: PlusCircle, color: '#6F4E37' },
   { label: 'New Order', to: '/orders', icon: Package, color: '#2563EB' },
   { label: 'Create Coupon', to: '/coupons', icon: BadgePercent, color: '#7C3AED' },
   { label: 'Upgrade', to: '/settings/general', icon: Settings, color: '#D97706' },
@@ -558,7 +558,7 @@ const quickActions = [
 
 /* ─── Recent Activity (mock) ─── */
 const recentActivities = [
-  { icon: ShoppingCart, title: 'New order #ORD-1248', description: 'placed by Sarah Johnson', time: '2 minutes ago', color: '#2E7D32' },
+  { icon: ShoppingCart, title: 'New order #ORD-1248', description: 'placed by Sarah Johnson', time: '2 minutes ago', color: '#6F4E37' },
   { icon: UserPlus, title: 'New vendor registered', description: 'GreenLeaf Organics', time: '15 minutes ago', color: '#2563EB' },
   { icon: MessageSquareText, title: 'Customer inquiry', description: 'from Mike Chen about order status', time: '32 minutes ago', color: '#7C3AED' },
   { icon: Percent, title: 'Coupon code used', description: 'SUMMER25 applied to 3 orders', time: '1 hour ago', color: '#D97706' },
@@ -567,7 +567,7 @@ const recentActivities = [
 
 /* ─── Chart Theme Helpers ─── */
 function revenueChartTheme() {
-  const p = getCSSVar('--color-primary') || '#2E7D32'
+  const p = getCSSVar('--color-primary') || '#6F4E37'
   return {
     borderColor: p,
     backgroundColor: hexToRGBA(p, 0.12),

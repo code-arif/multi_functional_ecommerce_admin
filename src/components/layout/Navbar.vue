@@ -194,7 +194,7 @@ const storeUrl = import.meta.env.VITE_STORE_URL || 'http://localhost:3000'
 /* ---------- Current theme color for trigger button ---------- */
 const currentThemeColor = computed(() => {
     const found = theme.themes.find(t => t.id === theme.colorTheme)
-    return found?.color || '#2E7D32'
+    return found?.color || '#6F4E37'
 })
 
 /* ---------- Theme Switcher ---------- */

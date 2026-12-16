@@ -59,20 +59,20 @@ onUnmounted(() => { document.removeEventListener('click', handleClickOutside); d
 .sb-trigger { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--border, #E2E8F0); border-radius: 8px; background: var(--surface, #fff); color: var(--text-primary, #1E293B); font-family: inherit; font-weight: 500; cursor: pointer; text-align: left; transition: border-color 0.15s, box-shadow 0.15s; white-space: nowrap; padding: 7px 8px 7px 10px; min-height: 36px; font-size: 0.8125rem; }
 .sb--sm .sb-trigger { padding: 4px 7px 4px 9px; min-height: 28px; font-size: 0.75rem; border-radius: 6px; }
 .sb--lg .sb-trigger { padding: 9px 10px 9px 12px; min-height: 42px; font-size: 0.875rem; }
-.sb-trigger:hover:not(:disabled) { border-color: var(--color-primary-light, #4CAF50); }
-.sb-trigger--open { border-color: var(--color-primary, #2E7D32); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-light, #4CAF50) 20%, transparent); }
+.sb-trigger:hover:not(:disabled) { border-color: var(--color-primary-light, #A67C52); }
+.sb-trigger--open { border-color: var(--color-primary, #6F4E37); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-light, #A67C52) 20%, transparent); }
 .sb-trigger--placeholder { color: var(--text-muted, #94A3B8); font-weight: 400; }
 .sb-trigger--disabled { opacity: 0.5; cursor: not-allowed; background: var(--border-light, #F1F5F9); }
 .sb-trigger-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .sb-chevron { flex-shrink: 0; color: var(--text-muted, #94A3B8); transition: transform 0.2s ease; width: 14px; height: 14px; }
-.sb-chevron--open { transform: rotate(180deg); color: var(--color-primary, #2E7D32); }
+.sb-chevron--open { transform: rotate(180deg); color: var(--color-primary, #6F4E37); }
 .sb-dropdown { position: absolute; top: calc(100% + 4px); left: 0; z-index: 1000; background: var(--surface, #fff); border: 1px solid var(--border, #E2E8F0); border-radius: 10px; box-shadow: var(--shadow-dropdown, 0 10px 40px rgba(0,0,0,0.12)); padding: 4px; min-width: 100%; width: max-content; max-width: 320px; max-height: 240px; overflow-y: auto; animation: sbFadeIn 0.12s ease-out; }
 @keyframes sbFadeIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .sb-option { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; border: none; border-radius: 5px; background: transparent; color: var(--text-primary, #1E293B); font-family: inherit; font-size: 0.75rem; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 0.1s; white-space: nowrap; }
 .sb-option:hover, .sb-option--focused { background: var(--border-light, #F1F5F9); }
-.sb-option--selected { color: var(--color-primary, #2E7D32); font-weight: 600; }
+.sb-option--selected { color: var(--color-primary, #6F4E37); font-weight: 600; }
 .sb-option--disabled { opacity: 0.4; cursor: not-allowed; }
-.sb-option-check { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-primary, #2E7D32); }
+.sb-option-check { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-primary, #6F4E37); }
 .sb-empty { padding: 12px 10px; text-align: center; font-size: 0.75rem; color: var(--text-muted, #94A3B8); }
 .sb-search { position: relative; display: flex; align-items: center; gap: 6px; padding: 4px 6px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--border, #E2E8F0); }
 .sb-search-icon { width: 13px; height: 13px; color: var(--text-muted, #94A3B8); flex-shrink: 0; }
@@ -81,7 +81,7 @@ onUnmounted(() => { document.removeEventListener('click', handleClickOutside); d
 .sb-search-clear { border: none; background: transparent; color: var(--text-muted, #94A3B8); cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0 2px; }
 .sb-search-clear:hover { color: var(--text-primary, #1E293B); }
 .sb-loading { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; font-size: 0.75rem; color: var(--text-muted, #94A3B8); }
-.sb-spinner { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-primary, #2E7D32); animation: sbSpin 0.8s linear infinite; }
+.sb-spinner { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-primary, #6F4E37); animation: sbSpin 0.8s linear infinite; }
 @keyframes sbSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .sb-drop-enter-active { transition: opacity 0.1s ease, transform 0.1s ease; }
 .sb-drop-leave-active { transition: opacity 0.08s ease, transform 0.08s ease; }

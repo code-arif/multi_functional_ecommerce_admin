@@ -24,11 +24,11 @@ function onToggle(e) { if (props.disabled) return; emit('update:modelValue', e.t
 .toggle-label { display: flex; align-items: center; gap: 0.625rem; cursor: pointer; user-select: none; }
 .toggle--disabled { opacity: 0.5; cursor: not-allowed; }
 .toggle-track { position: relative; display: inline-flex; align-items: center; border-radius: 999px; background: var(--text-muted, #94A3B8); transition: background-color 0.25s ease; flex-shrink: 0; }
-.toggle-track:has(.toggle-input:checked) { background: var(--color-primary, #2E7D32); }
+.toggle-track:has(.toggle-input:checked) { background: var(--color-primary, #6F4E37); }
 .toggle-input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 1; margin: 0; }
 .toggle-thumb { display: block; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s ease; }
 .toggle-text { font-weight: 500; color: var(--text-muted, #94A3B8); transition: color 0.2s ease; }
-.toggle-text--active { color: var(--color-primary, #2E7D32); font-weight: 600; }
+.toggle-text--active { color: var(--color-primary, #6F4E37); font-weight: 600; }
 .toggle--sm .toggle-track { width: 32px; height: 18px; }
 .toggle--sm .toggle-thumb { width: 14px; height: 14px; margin-left: 2px; }
 .toggle--sm .toggle-input:checked + .toggle-thumb { transform: translateX(14px); }

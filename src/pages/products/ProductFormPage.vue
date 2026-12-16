@@ -135,7 +135,7 @@
               </div>
               <div class="flex flex-wrap gap-2 mb-2">
                 <span v-for="(val, vi) in attr.values" :key="vi"
-                  class="inline-flex items-center gap-1.5 bg-green-pale text-[#2E7D32] text-xs font-semibold px-2.5 py-1 rounded-full">
+                  class="inline-flex items-center gap-1.5 bg-green-pale text-[#6F4E37] text-xs font-semibold px-2.5 py-1 rounded-full">
                   {{ val.value }}
                   <button type="button" @click="attr.values.splice(vi, 1)" class="hover:text-red-500 ml-0.5">×</button>
                 </span>
@@ -239,7 +239,7 @@
                 class="w-full aspect-square object-cover rounded-xl border border-gray-200" />
             </div>
             <div
-              class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-[#4CAF50] transition cursor-pointer"
+              class="border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-[#A67C52] transition cursor-pointer"
               @click="$refs.thumbInput.click()">
               <PhotoIcon class="w-8 h-8 text-gray-300 mx-auto mb-2" />
               <p class="text-xs text-gray-400 font-medium">Click to upload thumbnail</p>
@@ -262,7 +262,7 @@
 
             <!-- Upload Box -->
             <div
-              class="border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center cursor-pointer hover:border-[#4CAF50] hover:bg-green-50 transition"
+              class="border-2 border-dashed border-gray-200 rounded-2xl p-6 text-center cursor-pointer hover:border-[#A67C52] hover:bg-green-50 transition"
               @click="$refs.galleryInput.click()">
               <ImagePlus class="w-8 h-8 text-gray-400 mx-auto mb-2" />
               <p class="text-sm font-medium text-gray-600">Upload Product Images</p>
@@ -280,7 +280,7 @@
 
                 <!-- Primary Badge -->
                 <div v-if="uploadedImages[index]?.is_primary"
-                  class="absolute top-2 left-2 bg-[#2E7D32] text-white text-[10px] px-2 py-1 rounded-full font-semibold shadow">
+                  class="absolute top-2 left-2 bg-[#6F4E37] text-white text-[10px] px-2 py-1 rounded-full font-semibold shadow">
                   Primary
                 </div>
 
@@ -319,7 +319,7 @@
 
             <!-- Upload Video -->
             <div
-              class="border-2 border-dashed border-gray-200 rounded-2xl p-4 text-center cursor-pointer hover:border-[#4CAF50] hover:bg-green-50 transition"
+              class="border-2 border-dashed border-gray-200 rounded-2xl p-4 text-center cursor-pointer hover:border-[#A67C52] hover:bg-green-50 transition"
               @click="$refs.videoInput.click()">
               <Film class="w-7 h-7 text-gray-400 mx-auto mb-1.5" />
               <p class="text-sm font-medium text-gray-600">Upload Product Video</p>
@@ -347,7 +347,7 @@
                       {{ vid.source_type || 'upload' }}
                     </span>
                     <span v-if="vid.is_primary"
-                      class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2E7D32] text-white">
+                      class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6F4E37] text-white">
                       Primary
                     </span>
                     <span v-if="vid.uploading" class="text-[11px] text-amber-600 font-medium">Uploading...</span>
@@ -1087,7 +1087,7 @@ onUnmounted(() => {
 
 /* Focus ring — match your input focus style */
 .quill-wrapper .ql-container.ql-snow:focus-within {
-  border-color: #4CAF50;
+  border-color: #A67C52;
   outline: none;
   box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
 }
@@ -1101,21 +1101,21 @@ onUnmounted(() => {
 /* Toolbar button hover */
 .quill-wrapper .ql-toolbar button:hover,
 .quill-wrapper .ql-toolbar button.ql-active {
-  color: #2E7D32;
+  color: #6F4E37;
 }
 
 .quill-wrapper .ql-toolbar button:hover .ql-stroke,
 .quill-wrapper .ql-toolbar button.ql-active .ql-stroke {
-  stroke: #2E7D32;
+  stroke: #6F4E37;
 }
 
 .quill-wrapper .ql-toolbar button:hover .ql-fill,
 .quill-wrapper .ql-toolbar button.ql-active .ql-fill {
-  fill: #2E7D32;
+  fill: #6F4E37;
 }
 
 .quill-wrapper .ql-toolbar .ql-picker-label:hover,
 .quill-wrapper .ql-toolbar .ql-picker-item:hover {
-  color: #2E7D32;
+  color: #6F4E37;
 }
 </style>

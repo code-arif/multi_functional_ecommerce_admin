@@ -24,7 +24,7 @@
           <tr v-if="loading">
             <td :colspan="columns.length" class="text-center py-16">
               <div class="flex flex-col items-center gap-3 text-gray-400">
-                <svg class="w-7 h-7 animate-spin text-[#2E7D32]" fill="none" viewBox="0 0 24 24">
+                <svg class="w-7 h-7 animate-spin text-[#6F4E37]" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
@@ -58,7 +58,7 @@
           :class="[
             'px-3 py-1.5 text-xs rounded-lg border transition',
             page === pagination.current_page
-              ? 'bg-[#2E7D32] text-white border-[#2E7D32]'
+              ? 'bg-[#6F4E37] text-white border-[#6F4E37]'
               : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
           ]">{{ page }}</button>
         <button @click="$emit('page', pagination.current_page + 1)" :disabled="pagination.current_page === pagination.last_page"

@@ -4,7 +4,11 @@ import { ref } from 'vue'
 export const useThemeStore = defineStore('theme', () => {
   const STORAGE_KEY = 'admin_color_theme'
 
-  const colorTheme = ref(localStorage.getItem(STORAGE_KEY) || 'default')
+  const savedTheme = localStorage.getItem(STORAGE_KEY)
+  const colorTheme = ref(savedTheme === 'default' || !savedTheme ? 'coffee' : savedTheme)
+  if (savedTheme === 'default' || !savedTheme) {
+    localStorage.setItem(STORAGE_KEY, 'coffee')
+  }
 
   // ── Transition state ──
   let transitionTimer = null
@@ -37,7 +41,7 @@ export const useThemeStore = defineStore('theme', () => {
 
   // Available themes with labels and colors
   const themes = [
-    { id: 'default',   label: 'Default',   color: '#2E7D32', light: '#E8F5E9' },
+    { id: 'coffee',    label: 'Coffee',    color: '#6F4E37', light: '#F3ECE6' },
     { id: 'tint',      label: 'Tint',      color: '#2563EB', light: '#DBEAFE' },
     { id: 'dark-aqua', label: 'Dark Aqua', color: '#0D9488', light: '#CCFBF1' },
     { id: 'royal',     label: 'Royal',     color: '#7C3AED', light: '#EDE9FE' },

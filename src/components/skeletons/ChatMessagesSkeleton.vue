@@ -27,7 +27,7 @@
       <div class="flex justify-end">
         <div class="max-w-md w-2/5">
           <div class="rounded-2xl rounded-br-md px-4 py-3 space-y-2"
-            :style="{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #2E7D32) 85%, white)' }">
+            :style="{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #6F4E37) 85%, white)' }">
             <div class="h-3 rounded skeleton-pulse bg-white/40 w-full"></div>
             <div class="h-3 rounded skeleton-pulse bg-white/40 w-3/5"></div>
             <div class="h-2.5 rounded skeleton-pulse bg-white/40 w-12 ml-auto"></div>
@@ -49,7 +49,7 @@
       <div class="flex justify-end">
         <div class="max-w-md w-3/5">
           <div class="rounded-2xl rounded-br-md px-4 py-3 space-y-2"
-            :style="{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #2E7D32) 85%, white)' }">
+            :style="{ backgroundColor: 'color-mix(in srgb, var(--color-primary, #6F4E37) 85%, white)' }">
             <div class="h-3 rounded skeleton-pulse bg-white/40 w-full"></div>
             <div class="h-3 rounded skeleton-pulse bg-white/40 w-full"></div>
             <div class="h-3 rounded skeleton-pulse bg-white/40 w-2/3"></div>

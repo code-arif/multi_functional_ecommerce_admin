@@ -110,7 +110,7 @@
 
                 <!-- Upload Box -->
                 <div
-                  class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center cursor-pointer hover:border-[#4CAF50] hover:bg-green-50 transition"
+                  class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center cursor-pointer hover:border-[#A67C52] hover:bg-green-50 transition"
                   @click="$refs.thumbInput.click()">
                   <PhotoIcon class="w-8 h-8 text-gray-400 mx-auto mb-2" />
 
@@ -328,7 +328,7 @@ onMounted(() => load())
 }
 
 .quill-wrapper .ql-container:focus-within {
-  border-color: #4CAF50;
+  border-color: #A67C52;
   box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.12);
 }
 </style>

@@ -143,7 +143,7 @@ function selectTheme(id) {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--color-primary, #2E7D32);
+    background: var(--color-primary, #6F4E37);
     color: white;
     display: flex;
     align-items: center;

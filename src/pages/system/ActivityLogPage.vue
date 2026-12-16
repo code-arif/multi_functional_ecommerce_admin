@@ -188,7 +188,7 @@ function actionIcon(action) {
 function actionColor(action) {
   const colors = {
     login: '#3B82F6',
-    create: '#2E7D32',
+    create: '#6F4E37',
     update: '#D97706',
     delete: '#DC2626',
     approve: '#10B981',
@@ -203,7 +203,7 @@ function actionColor(action) {
 
 /* ─── Activity Stats ─── */
 const activityStats = computed(() => [
-  { label: 'Total Actions', value: allLogs.value.length, icon: ClipboardDocumentListIcon, color: '#2E7D32' },
+  { label: 'Total Actions', value: allLogs.value.length, icon: ClipboardDocumentListIcon, color: '#6F4E37' },
   { label: 'Today', value: allLogs.value.filter(l => new Date(l.created_at).toDateString() === new Date().toDateString()).length, icon: ArrowPathIcon, color: '#3B82F6' },
   { label: 'Important', value: allLogs.value.filter(l => l.important).length, icon: ShieldCheckIcon, color: '#DC2626' },
   { label: 'Modifications', value: allLogs.value.filter(l => ['create', 'update', 'delete'].includes(l.action)).length, icon: PencilIcon, color: '#D97706' },

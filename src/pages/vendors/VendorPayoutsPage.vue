@@ -307,7 +307,7 @@ const hexToRGBA = (hex, alpha) => {
 }
 
 const payoutStats = computed(() => [
-  { label: 'Total Vendor Earned', value: summary.total_earned, icon: CurrencyDollarIcon, color: '#2E7D32', prefix: '৳' },
+  { label: 'Total Vendor Earned', value: summary.total_earned, icon: CurrencyDollarIcon, color: '#6F4E37', prefix: '৳' },
   { label: 'Total Paid Out', value: summary.total_withdrawn, icon: BanknotesIcon, color: '#10B981', prefix: '৳' },
   { label: 'Unpaid Wallet Balance', value: summary.pending_balance, icon: ClockIcon, color: '#D97706', prefix: '৳' },
   { label: 'Pending Requests', value: summary.pending_requests, icon: UsersIcon, color: '#3B82F6' },

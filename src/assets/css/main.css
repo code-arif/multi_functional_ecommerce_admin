@@ -44,22 +44,22 @@
     }
 
     /* ── Primary color (hardcoded hex → theme variable) ── */
-    .text-\[\#2E7D32\] {
+    .text-\[\#6F4E37\] {
         color: var(--color-primary) !important;
     }
-    .bg-\[\#2E7D32\] {
+    .bg-\[\#6F4E37\] {
         background-color: var(--color-primary) !important;
     }
-    .border-\[\#2E7D32\] {
+    .border-\[\#6F4E37\] {
         border-color: var(--color-primary) !important;
     }
-    .text-\[\#4CAF50\] {
+    .text-\[\#A67C52\] {
         color: var(--color-primary-light) !important;
     }
-    .hover\:border-\[\#4CAF50\]:hover {
+    .hover\:border-\[\#A67C52\]:hover {
         border-color: var(--color-primary) !important;
     }
-    .hover\:text-\[\#4CAF50\]:hover {
+    .hover\:text-\[\#A67C52\]:hover {
         color: var(--color-primary) !important;
     }
     .hover\:bg-green-50:hover {
@@ -138,10 +138,10 @@
     .focus\:ring-green-500:focus, .focus\:ring-green-500\/50:focus {
         --tw-ring-color: color-mix(in srgb, var(--color-primary) 40%, transparent) !important;
     }
-    .focus\:ring-\[\#4CAF50\]\/40:focus {
+    .focus\:ring-\[\#A67C52\]\/40:focus {
         --tw-ring-color: color-mix(in srgb, var(--color-primary-light) 40%, transparent) !important;
     }
-    .focus\:border-\[\#4CAF50\]:focus {
+    .focus\:border-\[\#A67C52\]:focus {
         border-color: var(--color-primary) !important;
     }
 
@@ -180,14 +180,15 @@
    Sidebar always gets the contrast color vs body.
    ======================================================================== */
 
-/* DEFAULT (Green) — Light */
+/* COFFEE — Light */
 :root,
+[data-theme="coffee"],
 [data-theme="default"] {
-    --color-primary: #2E7D32;
-    --color-primary-light: #4CAF50;
-    --color-primary-pale: #E8F5E9;
-    --color-primary-dark: #1B5E20;
-    --app-bg: #F8FAFC;
+    --color-primary: #6F4E37;
+    --color-primary-light: #A67C52;
+    --color-primary-pale: #F3ECE6;
+    --color-primary-dark: #4B3526;
+    --app-bg: #FBF8F5;
     --surface: #ffffff;
     --text-primary: #1E293B;
     --text-secondary: #64748B;
@@ -199,12 +200,12 @@
     --sidebar-text: #CBD5E1;
     --sidebar-text-muted: #64748B;
     --sidebar-border: rgba(255,255,255,0.08);
-    --sidebar-active-bg: #2E7D32;
+    --sidebar-active-bg: #6F4E37;
     --sidebar-active-text: #ffffff;
     --sidebar-search-bg: #1E293B;
     --sidebar-search-border: #334155;
     --sidebar-search-placeholder: #64748B;
-    --sidebar-logo-bg: #2E7D32;
+    --sidebar-logo-bg: #6F4E37;
     --navbar-bg: #ffffff;
     --navbar-border: #E2E8F0;
     --navbar-text: #475569;

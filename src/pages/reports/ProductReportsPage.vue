@@ -256,7 +256,7 @@ async function onProductSearch(query) {
 }
 
 async function loadAll() {
-  const primary = getCSSVar('--color-primary') || '#2E7D32'
+  const primary = getCSSVar('--color-primary') || '#6F4E37'
   const info = getCSSVar('--info') || '#3B82F6'
 
   loadingTop.value = true

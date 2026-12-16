@@ -77,7 +77,7 @@
         <div class="mt-3 space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full" style="background:#2E7D32"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background:#6F4E37"></span>
               <span class="text-slate-600">Customers</span>
             </div>
             <span class="font-semibold text-slate-800">{{ typeDistribution.customers }}</span>
@@ -317,7 +317,7 @@ const statusOptions = [
 
 // ─── Shared conversation data ───
 const conversations = ref([])
-const colors = ['#2E7D32','#2563EB','#7C3AED','#DC2626','#D97706','#0D9488']
+const colors = ['#6F4E37','#2563EB','#7C3AED','#DC2626','#D97706','#0D9488']
 
 // ─── Mock message data for analytics ───
 const allMessages = ref([])
@@ -594,7 +594,7 @@ function resetAllStates() {
    ═══════════════════════════════════════════ */
 
 function buildResponseTimeChart() {
-  const primary = getCSSVar('--color-primary') || '#2E7D32'
+  const primary = getCSSVar('--color-primary') || '#6F4E37'
   const gridColor = getCSSVar('--border-light') || '#F3F4F6'
   const tickColor = getCSSVar('--text-muted') || '#94A3B8'
   const danger = getCSSVar('--danger') || '#EF4444'
@@ -655,7 +655,7 @@ function buildResponseTimeChart() {
 }
 
 function buildMessageVolumeChart() {
-  const primary = getCSSVar('--color-primary') || '#2E7D32'
+  const primary = getCSSVar('--color-primary') || '#6F4E37'
   const info = getCSSVar('--info') || '#3B82F6'
   const gridColor = getCSSVar('--border-light') || '#F3F4F6'
   const tickColor = getCSSVar('--text-muted') || '#94A3B8'
@@ -727,8 +727,8 @@ function buildTypeBreakdownChart() {
   const hasCounts = dist.customers > 0 || dist.vendors > 0 || dist.monitor > 0
   if (!hasCounts) return
 
-  const typeColors = ['#2E7D32', '#E65100', '#C62828']
-  const hoverColors = ['#1B5E20', '#BF360C', '#B71C1C']
+  const typeColors = ['#6F4E37', '#E65100', '#C62828']
+  const hoverColors = ['#4B3526', '#BF360C', '#B71C1C']
 
   typeBreakdownChart = new Chart(typeBreakdownChartRef.value, {
     type: 'doughnut',

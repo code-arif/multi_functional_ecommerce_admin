@@ -97,14 +97,14 @@
                 <label class="label">Primary Color</label>
                 <div class="color-field">
                     <input type="color" v-model="form.brand_primary_color" class="color-input" />
-                    <input v-model="form.brand_primary_color" class="input" placeholder="#2E7D32" />
+                    <input v-model="form.brand_primary_color" class="input" placeholder="#6F4E37" />
                 </div>
             </div>
             <div class="field">
                 <label class="label">Accent Color</label>
                 <div class="color-field">
                     <input type="color" v-model="form.brand_accent_color" class="color-input" />
-                    <input v-model="form.brand_accent_color" class="input" placeholder="#4CAF50" />
+                    <input v-model="form.brand_accent_color" class="input" placeholder="#A67C52" />
                 </div>
             </div>
         </div>
@@ -133,7 +133,7 @@ const { form, saving, save } = useSettings(keys, 'Branding')
 const logos = [
     {
         key: 'store_logo_default', label: 'Default Logo',
-        badge: 'Light bg', swatch: '#2E7D32', swatchText: '#fff',
+        badge: 'Light bg', swatch: '#6F4E37', swatchText: '#fff',
         previewBg: '#ffffff', sizeHint: '200×60px · PNG/SVG',
         imgClass: 'logo-img--landscape',
     },
@@ -151,13 +151,13 @@ const logos = [
     },
     {
         key: 'store_logo_icon', label: 'Icon / Emblem',
-        badge: 'Square', swatch: '#4CAF50', swatchText: '#fff',
+        badge: 'Square', swatch: '#A67C52', swatchText: '#fff',
         previewBg: '#F1F5F9', sizeHint: '48×48px · Square icon',
         imgClass: 'logo-img--square',
     },
     {
         key: 'store_logo_small', label: 'Small Logo',
-        badge: 'Compact', swatch: '#2E7D32', swatchText: '#fff',
+        badge: 'Compact', swatch: '#6F4E37', swatchText: '#fff',
         previewBg: '#ffffff', sizeHint: '140×40px · Compact',
         imgClass: 'logo-img--compact',
     },

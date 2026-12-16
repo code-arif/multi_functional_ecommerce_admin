@@ -9,15 +9,15 @@
         v-for="(step, si) in steps"
         :key="si"
         class="flex items-center gap-2"
-        :class="currentStep >= si ? 'text-[#2E7D32]' : 'text-gray-400'"
+        :class="currentStep >= si ? 'text-[#6F4E37]' : 'text-gray-400'"
       >
         <div
           class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300"
           :class="[
             currentStep > si
-              ? 'bg-[#2E7D32] border-[#2E7D32] text-white'
+              ? 'bg-[#6F4E37] border-[#6F4E37] text-white'
               : currentStep === si
-                ? 'border-[#2E7D32] bg-green-50 text-[#2E7D32]'
+                ? 'border-[#6F4E37] bg-green-50 text-[#6F4E37]'
                 : 'border-gray-300 bg-white text-gray-400'
           ]"
         >
@@ -35,9 +35,9 @@
         class="relative border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all duration-300"
         :class="[
           dragOver
-            ? 'border-[#2E7D32] bg-green-50 scale-[1.01]'
+            ? 'border-[#6F4E37] bg-green-50 scale-[1.01]'
             : fileSelected
-              ? 'border-[#4CAF50] bg-green-50/50'
+              ? 'border-[#A67C52] bg-green-50/50'
               : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50/50'
         ]"
         @dragover.prevent="dragOver = true"
@@ -54,12 +54,12 @@
         />
 
         <template v-if="!fileSelected">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#2E7D32]/10 flex items-center justify-center">
-            <Upload class="w-7 h-7 text-[#2E7D32]" />
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#6F4E37]/10 flex items-center justify-center">
+            <Upload class="w-7 h-7 text-[#6F4E37]" />
           </div>
           <h3 class="text-lg font-bold text-gray-800 mb-2">Upload Spreadsheet</h3>
           <p class="text-sm text-gray-500 mb-4">
-            Drag & drop your file here, or <span class="text-[#2E7D32] font-semibold underline underline-offset-2 cursor-pointer">browse</span>
+            Drag & drop your file here, or <span class="text-[#6F4E37] font-semibold underline underline-offset-2 cursor-pointer">browse</span>
           </p>
           <div class="flex items-center justify-center gap-4 text-xs text-gray-400">
             <span class="flex items-center gap-1.5">
@@ -73,8 +73,8 @@
 
         <template v-else>
           <div class="flex items-center justify-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-[#2E7D32]/10 flex items-center justify-center">
-              <FileSpreadsheet class="w-6 h-6 text-[#2E7D32]" />
+            <div class="w-12 h-12 rounded-xl bg-[#6F4E37]/10 flex items-center justify-center">
+              <FileSpreadsheet class="w-6 h-6 text-[#6F4E37]" />
             </div>
             <div class="text-left">
               <p class="font-semibold text-gray-800 text-sm">{{ fileName }}</p>
@@ -93,7 +93,7 @@
 
       <!-- Template Download -->
       <div class="mt-5 flex items-center justify-between">
-        <button @click="downloadTemplate" class="text-xs text-[#2E7D32] font-semibold hover:underline flex items-center gap-1.5">
+        <button @click="downloadTemplate" class="text-xs text-[#6F4E37] font-semibold hover:underline flex items-center gap-1.5">
           <ArrowDownTrayIcon class="w-3.5 h-3.5" />
           Download Sample Template
         </button>
@@ -116,7 +116,7 @@
             Match your spreadsheet columns to product fields. Auto-detected mappings are pre-selected.
           </p>
         </div>
-        <button @click="autoMapAll" class="text-xs text-[#2E7D32] font-semibold hover:underline flex items-center gap-1">
+        <button @click="autoMapAll" class="text-xs text-[#6F4E37] font-semibold hover:underline flex items-center gap-1">
           <ArrowPathIcon class="w-3.5 h-3.5" />
           Auto-detect
         </button>
@@ -236,7 +236,7 @@
           <button
             v-if="filteredData.length > 20"
             @click="showAllRows = !showAllRows"
-            class="text-xs text-[#2E7D32] font-semibold hover:underline"
+            class="text-xs text-[#6F4E37] font-semibold hover:underline"
           >
             {{ showAllRows ? 'Show fewer rows' : `Show all ${filteredData.length} rows` }}
           </button>
@@ -257,12 +257,12 @@
     <div v-if="importing" class="card p-6">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-bold text-gray-900">Importing Products...</h3>
-        <span class="text-sm font-semibold text-[#2E7D32]">{{ importProgress }}%</span>
+        <span class="text-sm font-semibold text-[#6F4E37]">{{ importProgress }}%</span>
       </div>
       <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
         <div
           class="h-full rounded-full transition-all duration-500 ease-out"
-          :class="importProgress < 100 ? 'bg-[#4CAF50]' : 'bg-green-500'"
+          :class="importProgress < 100 ? 'bg-[#A67C52]' : 'bg-green-500'"
           :style="{ width: `${importProgress}%` }"
         />
       </div>

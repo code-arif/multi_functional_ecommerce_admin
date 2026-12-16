@@ -260,7 +260,7 @@ function printReport() {
 }
 
 async function loadAll() {
-  const primary = getCSSVar('--color-primary') || '#2E7D32'
+  const primary = getCSSVar('--color-primary') || '#6F4E37'
   const info = getCSSVar('--info') || '#3B82F6'
 
   const params = { ...filters.value }

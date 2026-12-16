@@ -510,7 +510,7 @@ onMounted(() => {
 }
 
 .quill-wrapper :deep(.ql-container:focus-within) {
-    border-color: var(--color-primary, #2E7D32);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #2E7D32) 14%, transparent);
+    border-color: var(--color-primary, #6F4E37);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #6F4E37) 14%, transparent);
 }
 </style>

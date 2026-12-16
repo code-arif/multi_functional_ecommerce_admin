@@ -765,7 +765,7 @@ const messageSearchIndex = ref(0)
 const messagesContainer = ref(null)
 const scrollAnchor = ref(null)
 
-const colors = ['#2E7D32','#2563EB','#7C3AED','#DC2626','#D97706','#0D9488']
+const colors = ['#6F4E37','#2563EB','#7C3AED','#DC2626','#D97706','#0D9488']
 
 // ─── Conversation type config ───
 const typeFilterOptions = [
